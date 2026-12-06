@@ -1,0 +1,28 @@
+{
+ "1 Da": {
+  "n_bins": 18000,
+  "params": 193200,
+  "s_per_sample": 0.0086,
+  "fold_h": 1.7
+ },
+ "2 Da": {
+  "n_bins": 9000,
+  "params": 193200,
+  "s_per_sample": 0.00414,
+  "fold_h": 0.82
+ },
+ "3 Da": {
+  "n_bins": 6000,
+  "params": 193200,
+  "s_per_sample": 0.00263,
+  "fold_h": 0.52
+ },
+ "budget": {
+  "full_h": 186.5,
+  "reduced_h": 53.2,
+  "accel": 20,
+  "epochs": 30,
+  "N": 473140,
+  "folds": 42
+ }
+}

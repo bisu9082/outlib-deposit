@@ -1,0 +1,31 @@
+{
+ "leaky_genera": [
+  "Alkalihalobacillus",
+  "Bacillus",
+  "Caballeronia",
+  "Evansella",
+  "Lederbergia",
+  "Neobacillus",
+  "Paraburkholderia",
+  "Ralstonia",
+  "Salibacterium",
+  "Shigella",
+  "Sutcliffiella",
+  "Virgibacillus",
+  "Weizmannia"
+ ],
+ "clean_genera": [
+  "Alkailihalobacillus",
+  "Allofrancisella",
+  "Bartonella",
+  "Edwardsiella",
+  "Francisella",
+  "Heyndrickxia",
+  "Lysinibacillus",
+  "Niallia",
+  "Paracoccus",
+  "Roseomonas",
+  "Sinomonas",
+  "Xenophilus"
+ ]
+}

@@ -1,0 +1,26 @@
+[
+ {
+  "label": "3 Da / stem stride 4",
+  "bins": 6000,
+  "stride": 4,
+  "params": 193200,
+  "s_per_sample": 0.0025898979843752556,
+  "h_epoch_full": 0.3403845367575857
+ },
+ {
+  "label": "3 Da / stem stride 8",
+  "bins": 6000,
+  "stride": 8,
+  "params": 193200,
+  "s_per_sample": 0.0015090785156246511,
+  "h_epoch_full": 0.1983348358007354
+ },
+ {
+  "label": "1 Da / stem stride 8",
+  "bins": 18000,
+  "stride": 8,
+  "params": 193200,
+  "s_per_sample": 0.004035175515625156,
+  "h_epoch_full": 0.5303341509619128
+ }
+]

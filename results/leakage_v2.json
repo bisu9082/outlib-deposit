@@ -1,0 +1,17 @@
+{
+ "claim": {
+  "genera": 28,
+  "spectra": 955,
+  "isolates": 93
+ },
+ "survive": {
+  "genera": 6,
+  "spectra": 481,
+  "isolates": 33
+ },
+ "drop_pct": {
+  "genera": 78.6,
+  "spectra": 49.6,
+  "isolates": 64.5
+ }
+}

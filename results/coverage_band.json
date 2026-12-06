@@ -1,0 +1,190 @@
+{
+ "_note": "보증이 성립할 때 달성 커버리지가 놓일 95 % 구간. 모델 불필요 — n_cal, n_test 만으로 정해진다.",
+ "alpha": 0.05,
+ "level": 0.95,
+ "n_test_assumed": 2000,
+ "bands": {
+  "19": {
+   "alpha": 0.05,
+   "n_cal": 19,
+   "n_test": 2000,
+   "expected": 0.95,
+   "lo": 0.8214875000000005,
+   "hi": 0.999,
+   "p_below_nominal": 0.37555,
+   "level": 0.95
+  },
+  "25": {
+   "alpha": 0.05,
+   "n_cal": 25,
+   "n_test": 2000,
+   "expected": 0.9615384615384616,
+   "lo": 0.861,
+   "hi": 0.999,
+   "p_below_nominal": 0.2783,
+   "level": 0.95
+  },
+  "50": {
+   "alpha": 0.05,
+   "n_cal": 50,
+   "n_test": 2000,
+   "expected": 0.9607843137254902,
+   "lo": 0.892,
+   "hi": 0.9955,
+   "p_below_nominal": 0.2824,
+   "level": 0.95
+  },
+  "100": {
+   "alpha": 0.05,
+   "n_cal": 100,
+   "n_test": 2000,
+   "expected": 0.9504950495049505,
+   "lo": 0.8995,
+   "hi": 0.9845,
+   "p_below_nominal": 0.432725,
+   "level": 0.95
+  },
+  "200": {
+   "alpha": 0.05,
+   "n_cal": 200,
+   "n_test": 2000,
+   "expected": 0.9502487562189055,
+   "lo": 0.9145,
+   "hi": 0.977,
+   "p_below_nominal": 0.45235,
+   "level": 0.95
+  },
+  "400": {
+   "alpha": 0.05,
+   "n_cal": 400,
+   "n_test": 2000,
+   "expected": 0.9501246882793017,
+   "lo": 0.924,
+   "hi": 0.971,
+   "p_below_nominal": 0.461375,
+   "level": 0.95
+  },
+  "1000": {
+   "alpha": 0.05,
+   "n_cal": 1000,
+   "n_test": 2000,
+   "expected": 0.9500499500499501,
+   "lo": 0.9325,
+   "hi": 0.9655,
+   "p_below_nominal": 0.4705,
+   "level": 0.95
+  },
+  "2000": {
+   "alpha": 0.05,
+   "n_cal": 2000,
+   "n_test": 2000,
+   "expected": 0.9500249875062469,
+   "lo": 0.936,
+   "hi": 0.963,
+   "p_below_nominal": 0.472725,
+   "level": 0.95
+  },
+  "5000": {
+   "alpha": 0.05,
+   "n_cal": 5000,
+   "n_test": 2000,
+   "expected": 0.9500099980003999,
+   "lo": 0.938,
+   "hi": 0.961,
+   "p_below_nominal": 0.4745,
+   "level": 0.95
+  }
+ },
+ "summary": {
+  "floor_n_cal": 19,
+  "floor_band_lo": 0.821,
+  "floor_band_hi": 0.999,
+  "p_below_min": 0.28,
+  "p_below_max": 0.47,
+  "reject_res_min_fold": 0.2,
+  "reject_folds_coarse": 11,
+  "beta_sd_fold_equal_p09": 0.0117,
+  "beta_sd_isoweight_p09": 0.0026
+ },
+ "rejection": {
+  "_note": "fold 기각율은 이항이고 n_g 만으로 구간이 정해진다. eq:beta 가 fold 균등 평균이므로 작은 fold 가 큰 fold 와 같은 가중을 받는다.",
+  "n_g_min": 5,
+  "n_g_median": 23,
+  "n_g_max": 8476,
+  "n_folds": 41,
+  "folds_resolution_ge_0p1": 11,
+  "bands": {
+   "5": {
+    "n_g": 5,
+    "p_true": 0.9,
+    "resolution": 0.2,
+    "lo": 0.6,
+    "hi": 1.0,
+    "level": 0.95
+   },
+   "10": {
+    "n_g": 10,
+    "p_true": 0.9,
+    "resolution": 0.1,
+    "lo": 0.7,
+    "hi": 1.0,
+    "level": 0.95
+   },
+   "20": {
+    "n_g": 20,
+    "p_true": 0.9,
+    "resolution": 0.05,
+    "lo": 0.75,
+    "hi": 1.0,
+    "level": 0.95
+   },
+   "50": {
+    "n_g": 50,
+    "p_true": 0.9,
+    "resolution": 0.02,
+    "lo": 0.82,
+    "hi": 0.98,
+    "level": 0.95
+   },
+   "200": {
+    "n_g": 200,
+    "p_true": 0.9,
+    "resolution": 0.005,
+    "lo": 0.855,
+    "hi": 0.94,
+    "level": 0.95
+   },
+   "8476": {
+    "n_g": 8476,
+    "p_true": 0.9,
+    "resolution": 0.00011798017932987259,
+    "lo": 0.8935818782444549,
+    "hi": 0.9063237376120812,
+    "level": 0.95
+   }
+  },
+  "beta_precision": {
+   "0.5": {
+    "p_true": 0.5,
+    "n_folds": 41,
+    "sd_fold_equal": 0.01950890740090959,
+    "sd_isolate_weighted": 0.004265565724044427,
+    "sum_inv_n": 2.5591373746791293
+   },
+   "0.7": {
+    "p_true": 0.7,
+    "n_folds": 41,
+    "sd_fold_equal": 0.01788020897811048,
+    "sd_isolate_weighted": 0.00390945556244854,
+    "sum_inv_n": 2.5591373746791293
+   },
+   "0.9": {
+    "p_true": 0.9,
+    "n_folds": 41,
+    "sd_fold_equal": 0.011705344440545752,
+    "sd_isolate_weighted": 0.0025593394344266556,
+    "sum_inv_n": 2.5591373746791293
+   }
+  }
+ }
+}

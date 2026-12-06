@@ -1,0 +1,29 @@
+{
+ "spectra": 462916,
+ "species": 1543,
+ "genera": 401,
+ "families": 145,
+ "isolates": 406729,
+ "folds": {
+  "3": {
+   "n": 51,
+   "spectra": 15651,
+   "isolates": 13810
+  },
+  "5": {
+   "n": 42,
+   "spectra": 15604,
+   "isolates": 13779
+  },
+  "10": {
+   "n": 33,
+   "spectra": 15443,
+   "isolates": 13720
+  }
+ },
+ "top_fold": {
+  "genus": "Corynebacterium",
+  "isolates": 8479,
+  "share": 0.6154
+ }
+}

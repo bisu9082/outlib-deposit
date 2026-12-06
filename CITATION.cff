@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this archive, please cite it."
+title: "outlib — deposit: pre-measurement design, pipeline and partition indices"
+type: software
+authors:
+  - family-names: Yoo
+    given-names: Jin
+  - family-names: Jang
+    given-names: "Yoon Jeong"
+  - family-names: Han
+    given-names: Inae
+  - family-names: Kang
+    given-names: Ku
+    orcid: "https://orcid.org/0000-0001-8739-218X"
+    email: bisu9082@gmail.com
+    affiliation: "CBRN Defense Research Institute, Seoul, Republic of Korea"
+license: MIT
+repository-code: "https://github.com/bisu9082/outlib-deposit"
+keywords:
+  - open set recognition
+  - conformal prediction
+  - applicability domain
+  - method validation
+  - reference libraries

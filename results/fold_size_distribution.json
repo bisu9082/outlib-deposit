@@ -1,0 +1,264 @@
+{
+  "_note": "42 fold(최소 5 isolate) held-out group 크기 분포. 요약 포함 기준 결정의 근거. 2026-12-06 측정.",
+  "source": "results/corpus_family_disjoint_candidates_v2.csv",
+  "n_folds": 42,
+  "isolates_total": 13779,
+  "min": 5,
+  "q1": 11,
+  "median": 26,
+  "q3": 78,
+  "max": 8479,
+  "largest_fold": {
+    "genus": "Corynebacterium",
+    "family": "Corynebacteriaceae",
+    "isolates": 8479,
+    "share_pct": 61.5
+  },
+  "n_below_20": 16,
+  "retained_at_threshold": {
+    "5": {
+      "folds": 42,
+      "isolate_pct": 100.0
+    },
+    "10": {
+      "folds": 33,
+      "isolate_pct": 99.6
+    },
+    "15": {
+      "folds": 28,
+      "isolate_pct": 99.2
+    },
+    "20": {
+      "folds": 26,
+      "isolate_pct": 98.9
+    },
+    "25": {
+      "folds": 21,
+      "isolate_pct": 98.1
+    },
+    "30": {
+      "folds": 19,
+      "isolate_pct": 97.7
+    },
+    "50": {
+      "folds": 13,
+      "isolate_pct": 96.2
+    },
+    "100": {
+      "folds": 9,
+      "isolate_pct": 94.0
+    }
+  },
+  "folds": [
+    {
+      "genus": "Histoplasma",
+      "family": "Ajellomycetaceae",
+      "isolates": 5
+    },
+    {
+      "genus": "Mucor",
+      "family": "Mucoraceae",
+      "isolates": 5
+    },
+    {
+      "genus": "Streptomyces",
+      "family": "Streptomycetaceae",
+      "isolates": 5
+    },
+    {
+      "genus": "Trichoderma",
+      "family": "Hypocreaceae",
+      "isolates": 5
+    },
+    {
+      "genus": "Purpureocillium",
+      "family": "Ophiocordycipitaceae",
+      "isolates": 6
+    },
+    {
+      "genus": "Bartonella",
+      "family": "Bartonellaceae",
+      "isolates": 7
+    },
+    {
+      "genus": "Aureobasidium",
+      "family": "Saccotheciaceae",
+      "isolates": 8
+    },
+    {
+      "genus": "Arthrographis",
+      "family": "Eremomycetaceae",
+      "isolates": 9
+    },
+    {
+      "genus": "Tsukamurella",
+      "family": "Tsukamurellaceae",
+      "isolates": 9
+    },
+    {
+      "genus": "Rhizopus",
+      "family": "Rhizopodaceae",
+      "isolates": 10
+    },
+    {
+      "genus": "Cellulosimicrobium",
+      "family": "Promicromonosporaceae",
+      "isolates": 11
+    },
+    {
+      "genus": "Gordonia",
+      "family": "Gordoniaceae",
+      "isolates": 11
+    },
+    {
+      "genus": "Blastomonas",
+      "family": "Blastomonadaceae",
+      "isolates": 13
+    },
+    {
+      "genus": "Shewanella",
+      "family": "Shewanellaceae",
+      "isolates": 13
+    },
+    {
+      "genus": "Kytococcus",
+      "family": "Kytococcaceae",
+      "isolates": 15
+    },
+    {
+      "genus": "Roseomonas",
+      "family": "Roseomonadaceae",
+      "isolates": 17
+    },
+    {
+      "genus": "Sphingobacterium",
+      "family": "Sphingobacteriaceae",
+      "isolates": 20
+    },
+    {
+      "genus": "Cryptococcus",
+      "family": "Cryptococcaceae",
+      "isolates": 21
+    },
+    {
+      "genus": "Fusarium",
+      "family": "Nectriaceae",
+      "isolates": 22
+    },
+    {
+      "genus": "Hanseniaspora",
+      "family": "Saccharomycodaceae",
+      "isolates": 23
+    },
+    {
+      "genus": "Rhodotorula",
+      "family": "Sporidiobolaceae",
+      "isolates": 23
+    },
+    {
+      "genus": "Eubacterium",
+      "family": "Eubacteriaceae",
+      "isolates": 26
+    },
+    {
+      "genus": "Acidaminococcus",
+      "family": "Acidaminococcaceae",
+      "isolates": 28
+    },
+    {
+      "genus": "Mycoplasma",
+      "family": "Mycoplasmataceae",
+      "isolates": 30
+    },
+    {
+      "genus": "Legionella",
+      "family": "Legionellaceae",
+      "isolates": 32
+    },
+    {
+      "genus": "Peptococcus",
+      "family": "Peptococcaceae",
+      "isolates": 32
+    },
+    {
+      "genus": "Alistipes",
+      "family": "Rikenellaceae",
+      "isolates": 36
+    },
+    {
+      "genus": "Wickerhamiella",
+      "family": "Trichomonascaceae",
+      "isolates": 43
+    },
+    {
+      "genus": "Brevundimonas",
+      "family": "Caulobacteraceae",
+      "isolates": 45
+    },
+    {
+      "genus": "Agrobacterium",
+      "family": "Rhizobiaceae",
+      "isolates": 64
+    },
+    {
+      "genus": "Listeria",
+      "family": "Listeriaceae",
+      "isolates": 74
+    },
+    {
+      "genus": "Helicobacter",
+      "family": "Helicobacteraceae",
+      "isolates": 78
+    },
+    {
+      "genus": "Dermacoccus",
+      "family": "Dermacoccaceae",
+      "isolates": 80
+    },
+    {
+      "genus": "Vibrio",
+      "family": "Vibrionaceae",
+      "isolates": 101
+    },
+    {
+      "genus": "Sutterella",
+      "family": "Sutterellaceae",
+      "isolates": 147
+    },
+    {
+      "genus": "Brevibacterium",
+      "family": "Brevibacteriaceae",
+      "isolates": 156
+    },
+    {
+      "genus": "Aeromonas",
+      "family": "Aeromonadaceae",
+      "isolates": 190
+    },
+    {
+      "genus": "Parabacteroides",
+      "family": "Tannerellaceae",
+      "isolates": 194
+    },
+    {
+      "genus": "Gemella",
+      "family": "Gemellaceae",
+      "isolates": 304
+    },
+    {
+      "genus": "Pichia",
+      "family": "Pichiaceae",
+      "isolates": 827
+    },
+    {
+      "genus": "Campylobacter",
+      "family": "Campylobacteraceae",
+      "isolates": 2555
+    },
+    {
+      "genus": "Corynebacterium",
+      "family": "Corynebacteriaceae",
+      "isolates": 8479
+    }
+  ]
+}

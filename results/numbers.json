@@ -1,0 +1,712 @@
+{
+ "_provenance": {
+  "corpus": {
+   "zenodo_record": "10.5281/zenodo.22993441",
+   "zenodo_version": "v1.0 (2026)",
+   "archive": "metadata.zip",
+   "file": "spectra_metadata.parquet",
+   "sha256": "b482078200f58ee397950126bc4fb5b0e2da29db7d5241ef650825b5d2f558db",
+   "bytes": 40470645,
+   "rows": 587693,
+   "columns": 34,
+   "filters": [
+    "usable != False",
+    "species notna",
+    "isolate_id notna",
+    "mixed_culture != True",
+    "unreliable_id != True",
+    "isolate 당 species 유일 (다중 라벨 isolate 배제)",
+    "family notna",
+    "genus notna"
+   ],
+   "keys": [
+    "acquisition_domains",
+    "ambiguous_excluded",
+    "ambiguous_isolates",
+    "ambiguous_isolates_cross_family",
+    "analysis_families",
+    "analysis_genera",
+    "analysis_isolates",
+    "analysis_species",
+    "analysis_spectra",
+    "bruker_species_score",
+    "cal50_species_pct",
+    "cal_floor_isolates_a05",
+    "corpus_isolates",
+    "corpus_spectra",
+    "countries",
+    "dep_driams_pct",
+    "dep_driams_spectra",
+    "dep_marisma_pct",
+    "dep_marisma_spectra",
+    "dep_msumg_pct",
+    "dep_msumg_spectra",
+    "dep_rki_pct",
+    "dep_rki_spectra",
+    "deposits",
+    "driams_completeness",
+    "fam_rank_leak_families",
+    "fam_rank_leak_spectra",
+    "fold5_isolates",
+    "fold5_species",
+    "fold5_spectra",
+    "folds_10",
+    "folds_3",
+    "folds_5",
+    "folds_5_rank_only",
+    "folds_5_rank_only_spectra",
+    "genera_spanning_families",
+    "instrument_labelled_pct",
+    "labelled_spectra",
+    "leak_claimed_genera",
+    "leak_claimed_isolates",
+    "leak_claimed_spectra",
+    "leak_drop_genera",
+    "leak_drop_isolates",
+    "leak_drop_spectra",
+    "leak_removed_genera",
+    "leak_survive_genera",
+    "leak_survive_isolates",
+    "leak_survive_spectra",
+    "marisma_score_floor",
+    "max_species_isolates",
+    "max_spectra_per_isolate",
+    "median_species_isolates",
+    "mixed_excluded",
+    "multi_spectrum_isolates",
+    "no_threshold_pct",
+    "params_backbone",
+    "params_total",
+    "rki_in_library_spectra",
+    "sites",
+    "top_fold_genus",
+    "top_fold_isolates",
+    "top_fold_share"
+   ]
+  },
+  "compute_budget": {
+   "script": "code/_cnn.py (bench), code/model_budget3.py, code/storage_estimate.py",
+   "hardware_measured_on": "container CPU, 2 threads, PyTorch CPU build",
+   "conversion": "assumed 20x on a single consumer-grade accelerator; planning estimate, not wall clock",
+   "keys": [
+    "compute_budget",
+    "fold_hours_main",
+    "total_gpu_hours",
+    "storage_scores_gb",
+    "storage_release_gb",
+    "accel_assumed"
+   ]
+  },
+  "peak_width": {
+   "script": "code/fwhm_measure.py",
+   "source": "RKI raw fid via HTTP Range, 12 genera sampled with seed 7",
+   "method": "Savitzky-Golay (21,3), 10th-percentile baseline, find_peaks at the 99th percentile, peak_widths at rel_height 0.5",
+   "keys": [
+    "fwhm_peaks",
+    "fwhm_genera",
+    "fwhm_median",
+    "fwhm_median_low",
+    "fwhm_median_mid",
+    "samples_per_fwhm"
+   ]
+  },
+  "tier_variation": {
+   "script": "code/tier_fold_variation.py",
+   "method": "per fold, remove the held-out genus's species from the label space and recompute tier shares",
+   "keys": []
+  },
+  "parser_check": {
+   "zenodo_record": "10.5281/zenodo.14562231",
+   "archive": "zenodo db 230306.zip",
+   "archive_bytes": 996945959,
+   "zip_entries": 143187,
+   "fid_files": 11055,
+   "spectrum": "Achromobacter xylosoxidans Ax 247 06, spot 0_E19",
+   "acqu": {
+    "ML1": 2302011.46,
+    "ML2": 192.84,
+    "ML3": -0.0136,
+    "TD": 33000,
+    "DELAY": 28000,
+    "DW": 2.0,
+    "BYTORDA": 0
+   },
+   "script": "code/bruker_fid.py, code/zip_probe.py, code/fig_parser.py",
+   "keys": [
+    "parser_points",
+    "parser_mz_lo",
+    "parser_mz_hi",
+    "parser_peaks_2_12k"
+   ]
+  },
+  "realized_tiers": {
+   "note": "계층 배정을 실존 분할의 fold별 캘리브레이션 파티션에서 측정",
+   "script": "code/cal_tiers_realized.py",
+   "source": "results/cal_tiers_realized.json",
+   "keys": [
+    "cov_band_floor_n",
+    "cov_band_floor_lo",
+    "cov_band_floor_hi",
+    "cov_p_below_min",
+    "cov_p_below_max",
+    "reject_res_min_fold",
+    "reject_folds_coarse",
+    "beta_sd_fold_equal",
+    "beta_sd_isoweight",
+    "reject_band5_lo",
+    "reject_band5_hi",
+    "a05_species_tier_pct",
+    "a05_species_tier_pct_min",
+    "a05_species_tier_pct_max",
+    "a05_species_tier_iso_pct",
+    "a05_marginal_pct",
+    "a05_marginal_iso_pct",
+    "realized_tier_folds",
+    "a05_species_tier_n"
+   ]
+  },
+  "design": {
+   "note": "design constants fixed by the authors before measurement, not derived from data",
+   "keys": [
+    "stem_stride",
+    "bin_main",
+    "grid_subset_folds",
+    "cal_fraction_denom",
+    "train_frac_pct",
+    "cal_frac_pct",
+    "test_frac_pct"
+   ]
+  }
+ },
+ "corpus_spectra": {
+  "value": 587693,
+  "tex": "587{,}693"
+ },
+ "corpus_isolates": {
+  "value": 530454,
+  "tex": "530{,}454"
+ },
+ "deposits": {
+  "value": 7,
+  "tex": "7"
+ },
+ "sites": {
+  "value": 10,
+  "tex": "10"
+ },
+ "countries": {
+  "value": 3,
+  "tex": "3"
+ },
+ "labelled_spectra": {
+  "value": 468160,
+  "tex": "468{,}160"
+ },
+ "mixed_excluded": {
+  "value": 5118,
+  "tex": "5{,}118"
+ },
+ "ambiguous_isolates": {
+  "value": 69,
+  "tex": "69"
+ },
+ "ambiguous_excluded": {
+  "value": 311,
+  "tex": "311"
+ },
+ "ambiguous_isolates_cross_family": {
+  "value": 59,
+  "tex": "59"
+ },
+ "analysis_spectra": {
+  "value": 462605,
+  "tex": "462{,}605"
+ },
+ "analysis_isolates": {
+  "value": 406660,
+  "tex": "406{,}660"
+ },
+ "analysis_species": {
+  "value": 1542,
+  "tex": "1{,}542"
+ },
+ "analysis_genera": {
+  "value": 401,
+  "tex": "401"
+ },
+ "analysis_families": {
+  "value": 145,
+  "tex": "145"
+ },
+ "driams_completeness": {
+  "value": 54.2,
+  "tex": "54.2\\,\\%"
+ },
+ "multi_spectrum_isolates": {
+  "value": 31864,
+  "tex": "31{,}864"
+ },
+ "max_spectra_per_isolate": {
+  "value": 758,
+  "tex": "758"
+ },
+ "fam_rank_leak_families": {
+  "value": 1,
+  "tex": "1"
+ },
+ "folds_5_rank_only": {
+  "value": 42,
+  "tex": "42"
+ },
+ "folds_5_rank_only_spectra": {
+  "value": 15589,
+  "tex": "15{,}589"
+ },
+ "fam_rank_leak_spectra": {
+  "value": 73,
+  "tex": "73"
+ },
+ "genera_spanning_families": {
+  "value": 2,
+  "tex": "2"
+ },
+ "folds_3": {
+  "value": 50,
+  "tex": "50"
+ },
+ "folds_5": {
+  "value": 41,
+  "tex": "41"
+ },
+ "fold5_spectra": {
+  "value": 15516,
+  "tex": "15{,}516"
+ },
+ "fold5_isolates": {
+  "value": 13740,
+  "tex": "13{,}740"
+ },
+ "fold5_species": {
+  "value": 205,
+  "tex": "205"
+ },
+ "folds_10": {
+  "value": 32,
+  "tex": "32"
+ },
+ "top_fold_genus": {
+  "value": "Corynebacterium",
+  "tex": "Corynebacterium"
+ },
+ "top_fold_isolates": {
+  "value": 8476,
+  "tex": "8{,}476"
+ },
+ "top_fold_share": {
+  "value": 61.7,
+  "tex": "61.7\\,\\%"
+ },
+ "median_species_isolates": {
+  "value": 6,
+  "tex": "6"
+ },
+ "max_species_isolates": {
+  "value": 43044,
+  "tex": "43{,}044"
+ },
+ "cal_fraction_denom": {
+  "value": 5,
+  "tex": "5"
+ },
+ "cal_floor_isolates_a05": {
+  "value": 95,
+  "tex": "95"
+ },
+ "cal_tiers": {
+  "0.01": {
+   "need": 99,
+   "species": [
+    80,
+    546,
+    916
+   ],
+   "species_pct": [
+    5.2,
+    35.4,
+    59.4
+   ],
+   "isolate_pct": [
+    89.4,
+    6.8,
+    3.8
+   ]
+  },
+  "0.05": {
+   "need": 19,
+   "species": [
+    206,
+    705,
+    631
+   ],
+   "species_pct": [
+    13.4,
+    45.7,
+    40.9
+   ],
+   "isolate_pct": [
+    95.9,
+    2.9,
+    1.2
+   ]
+  },
+  "0.1": {
+   "need": 9,
+   "species": [
+    310,
+    720,
+    512
+   ],
+   "species_pct": [
+    20.1,
+    46.7,
+    33.2
+   ],
+   "isolate_pct": [
+    97.6,
+    1.7,
+    0.7
+   ]
+  }
+ },
+ "a05_species_tier_pct": {
+  "value": 15.2,
+  "tex": "15.2\\,\\%"
+ },
+ "a05_species_tier_pct_min": {
+  "value": 14.2,
+  "tex": "14.2\\,\\%"
+ },
+ "a05_species_tier_pct_max": {
+  "value": 15.9,
+  "tex": "15.9\\,\\%"
+ },
+ "a05_species_tier_iso_pct": {
+  "value": 96.0,
+  "tex": "96.0\\,\\%"
+ },
+ "a05_marginal_pct": {
+  "value": 38.1,
+  "tex": "38.1\\,\\%"
+ },
+ "a05_marginal_iso_pct": {
+  "value": 1.1,
+  "tex": "1.1\\,\\%"
+ },
+ "realized_tier_folds": {
+  "value": 41,
+  "tex": "41"
+ },
+ "cov_band_floor_n": {
+  "value": 19,
+  "tex": "19"
+ },
+ "cov_band_floor_lo": {
+  "value": 0.821,
+  "tex": "0.821"
+ },
+ "cov_band_floor_hi": {
+  "value": 0.999,
+  "tex": "0.999"
+ },
+ "cov_p_below_min": {
+  "value": 0.28,
+  "tex": "0.28"
+ },
+ "cov_p_below_max": {
+  "value": 0.47,
+  "tex": "0.47"
+ },
+ "reject_res_min_fold": {
+  "value": 0.2,
+  "tex": "0.2"
+ },
+ "reject_folds_coarse": {
+  "value": 11,
+  "tex": "11"
+ },
+ "beta_sd_fold_equal": {
+  "value": 0.0117,
+  "tex": "0.0117"
+ },
+ "beta_sd_isoweight": {
+  "value": 0.0026,
+  "tex": "0.0026"
+ },
+ "reject_band5_lo": {
+  "value": 0.6,
+  "tex": "0.6"
+ },
+ "reject_band5_hi": {
+  "value": 1.0,
+  "tex": "1.0"
+ },
+ "a05_species_tier_n": {
+  "value": 208,
+  "tex": "208"
+ },
+ "cal50_species_pct": {
+  "value": 22.3,
+  "tex": "22.3\\,\\%"
+ },
+ "params_backbone": {
+  "value": 90400,
+  "tex": "9.04 \\times 10^{4}"
+ },
+ "params_total": {
+  "value": 486694,
+  "tex": "4.87 \\times 10^{5}"
+ },
+ "grid_subset_folds": {
+  "value": 8,
+  "tex": "8"
+ },
+ "stem_stride": {
+  "value": 1,
+  "tex": "1"
+ },
+ "bin_main": {
+  "value": 3,
+  "tex": "3"
+ },
+ "compute_budget": {
+  "note": "measured with code/_cnn.py bench(); N=analysis_spectra x train_frac 0.60, 30 epochs, accel 20x",
+  "accel": 20,
+  "epochs": 30,
+  "configs": [
+   {
+    "label": "3 Da / stride 1",
+    "bin": 3,
+    "stride": 1,
+    "gpu_h_42fold": 49.6,
+    "in_grid": true,
+    "status": "adopted"
+   },
+   {
+    "label": "2 Da / stride 1",
+    "bin": 2,
+    "stride": 1,
+    "gpu_h_42fold": 67.9,
+    "in_grid": true,
+    "status": "grid"
+   },
+   {
+    "label": "4 Da / stride 1",
+    "bin": 4,
+    "stride": 1,
+    "gpu_h_42fold": 35.7,
+    "in_grid": true,
+    "status": "grid"
+   },
+   {
+    "label": "3 Da / stride 2",
+    "bin": 3,
+    "stride": 2,
+    "gpu_h_42fold": 25.0,
+    "in_grid": false,
+    "status": "rejected"
+   },
+   {
+    "label": "1 Da / stride 4",
+    "bin": 1,
+    "stride": 4,
+    "gpu_h_42fold": 37.3,
+    "in_grid": false,
+    "status": "rejected"
+   },
+   {
+    "label": "2 Da / stride 4",
+    "bin": 2,
+    "stride": 4,
+    "gpu_h_42fold": 22.1,
+    "in_grid": false,
+    "status": "rejected"
+   },
+   {
+    "label": "3 Da / stride 4",
+    "bin": 3,
+    "stride": 4,
+    "gpu_h_42fold": 16.4,
+    "in_grid": false,
+    "status": "rejected"
+   }
+  ]
+ },
+ "fold_hours_main": {
+  "value": 1.2,
+  "tex": "1.2"
+ },
+ "total_gpu_hours": {
+  "value": 99,
+  "tex": "99"
+ },
+ "train_frac_pct": {
+  "value": 60,
+  "tex": "60"
+ },
+ "cal_frac_pct": {
+  "value": 20,
+  "tex": "20"
+ },
+ "test_frac_pct": {
+  "value": 20,
+  "tex": "20"
+ },
+ "storage_scores_gb": {
+  "value": 0.23,
+  "tex": "0.23"
+ },
+ "storage_release_gb": {
+  "value": 0.31,
+  "tex": "0.31"
+ },
+ "accel_assumed": {
+  "value": 20,
+  "tex": "20"
+ },
+ "dep_marisma_spectra": {
+  "value": 241475,
+  "tex": "241{,}475"
+ },
+ "dep_marisma_pct": {
+  "value": 52.2,
+  "tex": "52.20\\,\\%"
+ },
+ "dep_driams_spectra": {
+  "value": 130438,
+  "tex": "130{,}438"
+ },
+ "dep_driams_pct": {
+  "value": 28.2,
+  "tex": "28.20\\,\\%"
+ },
+ "dep_msumg_spectra": {
+  "value": 72349,
+  "tex": "72{,}349"
+ },
+ "dep_msumg_pct": {
+  "value": 15.64,
+  "tex": "15.64\\,\\%"
+ },
+ "dep_rki_spectra": {
+  "value": 11055,
+  "tex": "11{,}055"
+ },
+ "dep_rki_pct": {
+  "value": 2.39,
+  "tex": "2.39\\,\\%"
+ },
+ "instrument_labelled_pct": {
+  "value": 96.03,
+  "tex": "96.03\\,\\%"
+ },
+ "marisma_score_floor": {
+  "value": 1.7,
+  "tex": "1.7"
+ },
+ "no_threshold_pct": {
+  "value": 43.84,
+  "tex": "43.84\\,\\%"
+ },
+ "bruker_species_score": {
+  "value": 2.0,
+  "tex": "2.0"
+ },
+ "acquisition_domains": {
+  "value": 31,
+  "tex": "31"
+ },
+ "rki_in_library_spectra": {
+  "value": 11055,
+  "tex": "11{,}055"
+ },
+ "fwhm_peaks": {
+  "value": 189,
+  "tex": "189"
+ },
+ "fwhm_genera": {
+  "value": 12,
+  "tex": "12"
+ },
+ "fwhm_median": {
+  "value": 8.13,
+  "tex": "8.13"
+ },
+ "fwhm_median_low": {
+  "value": 7.3,
+  "tex": "7.30"
+ },
+ "fwhm_median_mid": {
+  "value": 10.56,
+  "tex": "10.56"
+ },
+ "samples_per_fwhm": {
+  "value": 2.4,
+  "tex": "2.4"
+ },
+ "leak_claimed_genera": {
+  "value": 28,
+  "tex": "28"
+ },
+ "leak_claimed_spectra": {
+  "value": 955,
+  "tex": "955"
+ },
+ "leak_claimed_isolates": {
+  "value": 93,
+  "tex": "93"
+ },
+ "leak_survive_genera": {
+  "value": 6,
+  "tex": "6"
+ },
+ "leak_survive_spectra": {
+  "value": 481,
+  "tex": "481"
+ },
+ "leak_survive_isolates": {
+  "value": 33,
+  "tex": "33"
+ },
+ "leak_removed_genera": {
+  "value": 22,
+  "tex": "22"
+ },
+ "leak_drop_genera": {
+  "value": 79.0,
+  "tex": "79"
+ },
+ "leak_drop_spectra": {
+  "value": 50.0,
+  "tex": "50"
+ },
+ "leak_drop_isolates": {
+  "value": 65.0,
+  "tex": "65"
+ },
+ "parser_points": {
+  "value": 33000,
+  "tex": "33{,}000"
+ },
+ "parser_mz_lo": {
+  "value": 1783,
+  "tex": "1783"
+ },
+ "parser_mz_hi": {
+  "value": 20376,
+  "tex": "20376"
+ },
+ "parser_peaks_2_12k": {
+  "value": 7,
+  "tex": "7"
+ }
+}

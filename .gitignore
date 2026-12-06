@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.tmp
+runs/
+
+# 투고 전략 메모는 공개 저장소에서 제외한다
+journal_profile.json

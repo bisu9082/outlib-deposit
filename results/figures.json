@@ -1,0 +1,169 @@
+{
+  "_note": "그림 파일명·번호의 단일 출처. fig_*.py가 출력명을 여기서 읽고, build_package.py가 포함 목록을 여기서 읽는다. 파일명을 스크립트에 하드코딩하지 않는다. 각 그림의 data 필드는 그 그림이 실제로 읽는 산출물이며, 신선도 검사의 기준이다.",
+  "figures": [
+    {
+      "id": "fig1",
+      "stem": "fig1_reclassification_leakage",
+      "label": "fig:leakage",
+      "script": "code/fig_leakage.py",
+      "place": "main",
+      "status": "done",
+      "panels": 2,
+      "section": "sec:leakage",
+      "data": [
+        "results/leakage_v2.csv"
+      ],
+      "composition": {
+        "A": "주장된 속 vs 감사 통과 속",
+        "B": "제거 사유별 분해",
+        "palette": "binary"
+      }
+    },
+    {
+      "id": "fig2",
+      "stem": "fig2_calibration_tiers",
+      "label": "fig:caltiers",
+      "script": "code/fig_calibration.py",
+      "place": "main",
+      "status": "done",
+      "panels": 2,
+      "section": "sec:region",
+      "data": [
+        "results/numbers.json",
+        "results/species_isolate_distribution.csv",
+        "results/cal_tiers_realized.json"
+      ],
+      "composition": {
+        "A": "종별 캘리브레이션 점수 분포",
+        "B": "실존 분할 41 fold 의 계층 구성 중위값 (종 기준 / isolate 기준 2행) + tier 1 의 fold 간 범위를 기준선 체계로 표기",
+        "palette": "binary",
+        "note": "2026-12-06: 계층 구성을 이상적 비례 배분에서 실존 분할 측정으로 교체. 패널 A 는 코퍼스 풍부도(분모 다름)이므로 백분율 주석을 제거하고 개수만 쓴다"
+      }
+    },
+    {
+      "id": "fig3",
+      "stem": "fig3_levels",
+      "label": "fig:levels",
+      "script": "code/fig_levels.py",
+      "place": "main",
+      "status": "pending",
+      "panels": 2,
+      "section": "sec:region",
+      "data": [
+        "results/numbers.json",
+        "runs/partitions/floor5/index.json",
+        "results/coverage_band.json"
+      ],
+      "composition": {
+        "A": "명목 alpha 대 달성 커버리지, 연속 곡선. 조건화 계층 3곡선(순차 램프) + 대각선 기준. **보증 성립 시 기준 구간을 음영으로 깔고** 그 밖으로 나간 구간만 shortfall 로 표기한다 — 구간 없이는 명목 아래 fold 를 실패로 오독한다",
+        "B": "명목 beta 대 달성 기각율 연속 곡선. fold 균등 / isolate 가중 2곡선 + fold 간 산포 밴드. **각 fold 의 n_g 기인 이항 구간을 함께 표기** — 기각 실패와 '판정하기엔 너무 작은 fold' 를 구분해야 한다 (n_g=5 면 분해능 0.2)",
+        "palette": "sequential",
+        "note": "2026-12-06: §2.9 에 기준 구간 보고 규칙 추가 → 패널 A 에 음영 밴드 필수"
+      }
+    },
+    {
+      "id": "fig4",
+      "stem": "fig4_operating_match",
+      "label": "fig:opmatch",
+      "script": "code/fig_opmatch.py",
+      "place": "main",
+      "status": "pending",
+      "panels": 2,
+      "section": "sec:opresults",
+      "data": [
+        "results/numbers.json",
+        "results/fold_size_distribution.json"
+      ],
+      "composition": {
+        "A": "라이브러리 내: 실현 오지정률(x) vs 달성 식별률(y). 목표 1/2/5 % 기준선은 잉크/회색. 주 점수(MSP)는 파랑 실선 마커, 2차 5개는 회색 + 마커 형태 + 직접 라벨 — 점수별 색 배정 금지(본문이 다섯을 순위화하지 않으므로)",
+        "B": "라이브러리 밖: 각 정합 임계값에서 읽은 기각율, 목표 오지정률(x)에 대해. 주/2차 동일 인코딩",
+        "unmatched": "목표 수준별로 'n = k/42 matched' 를 축 주석으로 명기한다. 미정합 fold를 빈칸으로 두지 않는다 — 결측과 구별되지 않는다. 주석은 기준선 체계(회색·잉크), 의미색 금지",
+        "note": "2026-12-06 §2.6 개정 반영: 단일 정합점 → 목표 오지정률 3수준",
+        "palette": "binary(primary/secondary)",
+        "fold_size": "fold별 점을 그릴 때 held-out isolate 수를 함께 표현한다 (마커 크기 또는 인접 라벨). 20 미만 16 fold를 제거하지 않는다 — fold 크기 분포가 results/fold_size_distribution.json 에 있다. 거친 값을 거칠게 보이게 하는 것이 목적이며, 크기 표현은 기준선 체계(회색)로 하고 의미색을 쓰지 않는다"
+      }
+    },
+    {
+      "id": "fig5",
+      "stem": "fig5_site_transfer",
+      "label": "fig:transfer",
+      "script": "code/fig_transfer.py",
+      "place": "main",
+      "status": "pending",
+      "panels": 2,
+      "section": "sec:shift",
+      "data": [
+        "results/numbers.json"
+      ],
+      "composition": {
+        "A": "사이트 x 사이트 커버리지 행렬 — 중립점은 명목값",
+        "B": "동일-사이트 대 교차-사이트 대응 기울기",
+        "level": "목표 오지정률 2 % (중간 수준) 에서만 읽는다. 3수준 전부 그리면 패널이 3배가 되고 전이 효과가 묻힌다. 이 선택을 캡션에 명기",
+        "palette": "diverging"
+      }
+    },
+    {
+      "id": "figS1",
+      "stem": "figS1_peak_width",
+      "label": "fig:fwhm",
+      "script": "code/fig_fwhm.py",
+      "place": "supp",
+      "status": "done",
+      "panels": 2,
+      "section": "supp",
+      "data": [
+        "results/fwhm_peaks.csv",
+        "results/fwhm.json",
+        "results/numbers.json"
+      ],
+      "composition": {
+        "A": "FWHM 분포",
+        "B": "m/z 구간별 FWHM",
+        "palette": "binary"
+      }
+    },
+    {
+      "id": "figS2",
+      "stem": "figS2_sensitivity_grid",
+      "label": "fig:grid",
+      "script": "code/fig_grid.py",
+      "place": "supp",
+      "status": "pending",
+      "panels": 2,
+      "section": "sec:sensresults",
+      "data": [
+        "results/numbers.json"
+      ],
+      "composition": {
+        "A": "격자 폭 → 커버리지",
+        "B": "격자 폭 → 기각율",
+        "palette": "sequential"
+      }
+    },
+    {
+      "id": "figS3",
+      "stem": "figS3_parser_check",
+      "label": "fig:parser",
+      "script": "code/fig_parser.py",
+      "place": "supp",
+      "status": "done",
+      "panels": 2,
+      "section": "supp",
+      "data": [],
+      "data_note": "원시 아카이브를 직접 수신한다. 지역 산출물 의존 없음(parser_check.json은 이 그림의 출력)",
+      "composition": {
+        "A": "전구간 33,000점",
+        "B": "2–12 kDa 확대",
+        "palette": "binary"
+      }
+    }
+  ],
+  "superseded": [
+    "fig2_reclassification_leakage",
+    "fig_parser_check",
+    "fig_rki_composition"
+  ],
+  "_rules": {
+    "composition_required": "모든 그림은 composition 필드에 패널별 내용과 palette 체계를 명시한다. 본문 설계가 바뀌면 이 필드를 먼저 고친다."
+  }
+}

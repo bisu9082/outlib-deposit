@@ -1,0 +1,53 @@
+rki_species,rki_genus,synonyms,former_genus_in_DRIAMS,leaky
+Alkailihalobacillus okuhidensis,Alkailihalobacillus,,,False
+Alkalihalobacillus halodurans,Alkalihalobacillus,Alkalihalobacillus halodurans; Alkalihalobacillus okuhidensis; Bacillus halodurans (ex Boyer 1973) Nielsen et al. 1995; Bacillus okuhidensis; Halalkalibacterium halodurans (Nielsen et al. 1995) Joshi et al. 2022; Bacillus okuhidaensis,Bacillus,True
+Allofrancisella guangzhouensis,Allofrancisella,Francisella guangzhouensis; Francisella sp. 08HL01032; Francisella sp. 10HL1960; Francisella sp. 10HP82-6,,False
+Bacillus alveayuensis,Bacillus,Bacillus alveayuensis; Bacillus sp. TM 1; Bacillus sp. TM 5,Bacillus,True
+Bacillus aminovorans,Bacillus,Bacillus aminovorans; Domibacillus aminovorans Verma et al. 2022,Bacillus,True
+Bacillus badius,Bacillus,Bacillus badius; Bacillus encimensis; Pseudobacillus badius (Batchelor 1919) Verma et al. 2024; Bacillus sp. SGD-V-25,Bacillus,True
+Bacillus zeae,Bacillus,Bacillus zeae; Bacillus sp. JJ-247,Bacillus,True
+Bartonella bacilliformis,Bartonella,Bartonia bacilliformis,,False
+Bartonella grahamii,Bartonella,,,False
+Bartonella henselae,Bartonella,Rochalimaea henselae,,False
+Bartonella quintana,Bartonella,Burnetia (Rocha-limae) wolhynica; Rickettsia pediculi; Rickettsia quintana; Rickettsia weigli; Rickettsia wolhynica; Rochalimaea quintana,,False
+Bartonella vinsonii ssp. arupensis,Bartonella,,,False
+Caballeronia glathei,Caballeronia,Burkholderia glathei; Paraburkholderia glathei; Pseudomonas glathei,Burkholderia; Pseudomonas,True
+Edwardsiella tarda,Edwardsiella,Edwardsiella anguillimortifera; Paracolobactrum anguillimortiferum; Edwardsiella sp. HMK1; Edwardsiella sp. PB46,,False
+Evansella clarkii,Evansella,Bacillus clarkii; Bacillus polygoni; Evansella polygoni; Bacillus sp. CCTCC AB 2014251,Bacillus,True
+Francisella hispaniensis,Francisella,,,False
+Francisella noatunensis,Francisella,Francisella noatunensis (Mikalsen et al. 2007) Ottem et al. 2009; Francisella philomiragia subsp. noatunensis; Francisella piscicida; Francisella piscicida Ottem et al. 2008,,False
+Francisella orientalis,Francisella,Francisella noatunensis subsp. orientalis; Francisella sp. Ehime-1; Francisella sp. Ind04,,False
+Francisella philomiragia ssp philomiragia,Francisella,,,False
+Francisella tularensis ssp. holarctica,Francisella,,,False
+Francisella tularensis ssp. mediasiatica,Francisella,,,False
+Francisella tularensis ssp. novicida,Francisella,,,False
+Francisella tularensis ssp. tularensis,Francisella,,,False
+Heyndrickxia sporothermodurans,Heyndrickxia,,,False
+Lederbergia lenta,Lederbergia,Bacillus lentus; Lederbergia lentus; Bacillus sp. NCIM2466,Bacillus,True
+Lysinibacillus endophyticus,Lysinibacillus,,,False
+Neobacillus bataviensis,Neobacillus,Bacillus bataviensis,Bacillus,True
+Neobacillus cucumis,Neobacillus,,,False
+Niallia circulans,Niallia,,,False
+Paraburkholderia caledonica,Paraburkholderia,Burkholderia caledonica; Burkholderia sp. Bk; Burkholderia sp. LMG 19076; Burkholderia sp. LMG19076,Burkholderia,True
+Paraburkholderia caribensis,Paraburkholderia,Burkholderia caribensis,Burkholderia,True
+Paraburkholderia hospita,Paraburkholderia,Burkholderia hospita; Burkholderia sp. LMG 20598; Burkholderia sp. LMG 20599,Burkholderia,True
+Paraburkholderia kururiensis,Paraburkholderia,Burkholderia brasilensis; Burkholderia kururiensis; Burkholderia sp. KO3,Burkholderia,True
+Paraburkholderia phymatum,Paraburkholderia,,,False
+Paraburkholderia phytofirmans,Paraburkholderia,Burkholderia phytofirmans,Burkholderia,True
+Paraburkholderia tuberum,Paraburkholderia,Burkholderia tuberum,Burkholderia,True
+Paraburkholderia xenovorans,Paraburkholderia,,,False
+Paracoccus yeei,Paracoccus,,,False
+Ralstonia insidiosa,Ralstonia,Ralstonia sp. AU2944; Ralstonia sp. CCUG 46389; Ralstonia sp. KO1,,False
+Ralstonia mannitolilytica,Ralstonia,Ralstonia mannitolytica; Ralstonia pickettii biovar 3/'thomasii'; Ralstonia sp. VTT E-073033,,False
+Ralstonia pickettii,Ralstonia,Burkholderia pickettii; Pseudomonas pickettii; Ralstonia sp. 5_7_47FAA,Burkholderia; Pseudomonas,True
+Roseomonas gilardii,Roseomonas,,,False
+Salibacterium salarium,Salibacterium,Bacillus salarius; Bacillus sp. BH169,Bacillus,True
+Shigella boydii,Shigella,,,False
+Shigella dysenteriae,Shigella,Bacillus dysenteriae; Bacillus dysentericus; Bacillus shigae; Eberthella dysenteriae; Shigella shigae; Escherichia/Shigella dysenteriae,Bacillus,True
+Shigella flexneri,Shigella,Shigella paradysenteriae; Escherichia flexneri; Escherichia/Shigella flexneri; Shigella sp. PNUSAE232175; Shigella sp. PNUSAE232176; Shigella sp. PNUSAE232177,Escherichia,True
+Shigella sonnei,Shigella,Bacterium sonnei,,False
+Sinomonas atrocyanea,Sinomonas,,,False
+Sutcliffiella cohnii,Sutcliffiella,Bacillus cohnii,Bacillus,True
+Virgibacillus pantothenticus,Virgibacillus,Bacillus pantothenticus; Bacillus sp. NCIM 2476; Virgibacillus sp. BAB-3240,Bacillus,True
+Weizmannia coagulans,Weizmannia,Bacillus coagulans; Weizmannia coagulans; Bacillus sp. NCIM 2323; Lactobacillus sp. T4,Bacillus; Lactobacillus,True
+Xenophilus sp,Xenophilus,,,False

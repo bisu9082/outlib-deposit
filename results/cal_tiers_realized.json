@@ -1,0 +1,1873 @@
+{
+ "_note": "실존 분할의 fold별 캘리브레이션 파티션에서 계층 배정 재측정. cal_tiers.py 의 이상적 비례 배분(floor(iso*0.2))과 대조용.",
+ "partition": "runs/partitions/floor5",
+ "n_folds": 41,
+ "alphas": [
+  0.01,
+  0.05,
+  0.1
+ ],
+ "summary": {
+  "0.01": {
+   "species_tier_pct": {
+    "min": 5.5,
+    "median": 5.8,
+    "max": 6.0
+   },
+   "species_tier_iso_pct": {
+    "min": 88.9,
+    "median": 89.4,
+    "max": 89.9
+   },
+   "genus_tier_pct": {
+    "min": 35.1,
+    "median": 36.9,
+    "max": 39.5
+   },
+   "genus_tier_iso_pct": {
+    "min": 6.3,
+    "median": 6.9,
+    "max": 7.5
+   },
+   "marginal_pct": {
+    "min": 54.7,
+    "median": 57.3,
+    "max": 58.9
+   },
+   "marginal_iso_pct": {
+    "min": 3.4,
+    "median": 3.8,
+    "max": 3.9
+   }
+  },
+  "0.05": {
+   "species_tier_pct": {
+    "min": 14.2,
+    "median": 15.2,
+    "max": 15.9
+   },
+   "species_tier_iso_pct": {
+    "min": 95.9,
+    "median": 96.0,
+    "max": 96.2
+   },
+   "genus_tier_pct": {
+    "min": 45.3,
+    "median": 46.8,
+    "max": 48.6
+   },
+   "genus_tier_iso_pct": {
+    "min": 2.7,
+    "median": 2.9,
+    "max": 3.1
+   },
+   "marginal_pct": {
+    "min": 36.1,
+    "median": 38.1,
+    "max": 39.8
+   },
+   "marginal_iso_pct": {
+    "min": 1.0,
+    "median": 1.1,
+    "max": 1.2
+   }
+  },
+  "0.1": {
+   "species_tier_pct": {
+    "min": 22.3,
+    "median": 23.5,
+    "max": 24.3
+   },
+   "species_tier_iso_pct": {
+    "min": 97.4,
+    "median": 97.7,
+    "max": 97.8
+   },
+   "genus_tier_pct": {
+    "min": 44.7,
+    "median": 46.4,
+    "max": 48.1
+   },
+   "genus_tier_iso_pct": {
+    "min": 1.6,
+    "median": 1.7,
+    "max": 1.9
+   },
+   "marginal_pct": {
+    "min": 28.1,
+    "median": 30.2,
+    "max": 31.5
+   },
+   "marginal_iso_pct": {
+    "min": 0.5,
+    "median": 0.6,
+    "max": 0.7
+   }
+  }
+ },
+ "folds": [
+  {
+   "fold": 0,
+   "held_out_family": "Corynebacteriaceae",
+   "n_train_species": 1311,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 75,
+     "species_tier_pct": 5.7,
+     "species_tier_iso_pct": 89.9,
+     "genus_tier_n": 475,
+     "genus_tier_pct": 36.2,
+     "genus_tier_iso_pct": 6.4,
+     "marginal_n": 761,
+     "marginal_pct": 58.0,
+     "marginal_iso_pct": 3.7
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 186,
+     "species_tier_pct": 14.2,
+     "species_tier_iso_pct": 96.0,
+     "genus_tier_n": 626,
+     "genus_tier_pct": 47.7,
+     "genus_tier_iso_pct": 2.9,
+     "marginal_n": 499,
+     "marginal_pct": 38.1,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 299,
+     "species_tier_pct": 22.8,
+     "species_tier_iso_pct": 97.7,
+     "genus_tier_n": 615,
+     "genus_tier_pct": 46.9,
+     "genus_tier_iso_pct": 1.6,
+     "marginal_n": 397,
+     "marginal_pct": 30.3,
+     "marginal_iso_pct": 0.7
+    }
+   }
+  },
+  {
+   "fold": 1,
+   "held_out_family": "Campylobacteraceae",
+   "n_train_species": 1369,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 78,
+     "species_tier_pct": 5.7,
+     "species_tier_iso_pct": 89.4,
+     "genus_tier_n": 506,
+     "genus_tier_pct": 37.0,
+     "genus_tier_iso_pct": 6.9,
+     "marginal_n": 785,
+     "marginal_pct": 57.3,
+     "marginal_iso_pct": 3.7
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 208,
+     "species_tier_pct": 15.2,
+     "species_tier_iso_pct": 96.0,
+     "genus_tier_n": 637,
+     "genus_tier_pct": 46.5,
+     "genus_tier_iso_pct": 2.9,
+     "marginal_n": 524,
+     "marginal_pct": 38.3,
+     "marginal_iso_pct": 1.0
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 319,
+     "species_tier_pct": 23.3,
+     "species_tier_iso_pct": 97.7,
+     "genus_tier_n": 625,
+     "genus_tier_pct": 45.7,
+     "genus_tier_iso_pct": 1.6,
+     "marginal_n": 425,
+     "marginal_pct": 31.0,
+     "marginal_iso_pct": 0.7
+    }
+   }
+  },
+  {
+   "fold": 2,
+   "held_out_family": "Pichiaceae",
+   "n_train_species": 1389,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 80,
+     "species_tier_pct": 5.8,
+     "species_tier_iso_pct": 89.6,
+     "genus_tier_n": 513,
+     "genus_tier_pct": 36.9,
+     "genus_tier_iso_pct": 6.6,
+     "marginal_n": 796,
+     "marginal_pct": 57.3,
+     "marginal_iso_pct": 3.8
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 207,
+     "species_tier_pct": 14.9,
+     "species_tier_iso_pct": 96.0,
+     "genus_tier_n": 646,
+     "genus_tier_pct": 46.5,
+     "genus_tier_iso_pct": 2.9,
+     "marginal_n": 536,
+     "marginal_pct": 38.6,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 321,
+     "species_tier_pct": 23.1,
+     "species_tier_iso_pct": 97.7,
+     "genus_tier_n": 662,
+     "genus_tier_pct": 47.7,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 406,
+     "marginal_pct": 29.2,
+     "marginal_iso_pct": 0.7
+    }
+   }
+  },
+  {
+   "fold": 3,
+   "held_out_family": "Gemellaceae",
+   "n_train_species": 1371,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 81,
+     "species_tier_pct": 5.9,
+     "species_tier_iso_pct": 89.6,
+     "genus_tier_n": 508,
+     "genus_tier_pct": 37.1,
+     "genus_tier_iso_pct": 6.6,
+     "marginal_n": 782,
+     "marginal_pct": 57.0,
+     "marginal_iso_pct": 3.7
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 202,
+     "species_tier_pct": 14.7,
+     "species_tier_iso_pct": 95.9,
+     "genus_tier_n": 624,
+     "genus_tier_pct": 45.5,
+     "genus_tier_iso_pct": 2.9,
+     "marginal_n": 545,
+     "marginal_pct": 39.8,
+     "marginal_iso_pct": 1.2
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 322,
+     "species_tier_pct": 23.5,
+     "species_tier_iso_pct": 97.7,
+     "genus_tier_n": 633,
+     "genus_tier_pct": 46.2,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 416,
+     "marginal_pct": 30.3,
+     "marginal_iso_pct": 0.6
+    }
+   }
+  },
+  {
+   "fold": 4,
+   "held_out_family": "Tannerellaceae",
+   "n_train_species": 1364,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 80,
+     "species_tier_pct": 5.9,
+     "species_tier_iso_pct": 89.5,
+     "genus_tier_n": 504,
+     "genus_tier_pct": 37.0,
+     "genus_tier_iso_pct": 6.8,
+     "marginal_n": 780,
+     "marginal_pct": 57.2,
+     "marginal_iso_pct": 3.7
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 207,
+     "species_tier_pct": 15.2,
+     "species_tier_iso_pct": 96.0,
+     "genus_tier_n": 644,
+     "genus_tier_pct": 47.2,
+     "genus_tier_iso_pct": 3.0,
+     "marginal_n": 513,
+     "marginal_pct": 37.6,
+     "marginal_iso_pct": 1.0
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 331,
+     "species_tier_pct": 24.3,
+     "species_tier_iso_pct": 97.8,
+     "genus_tier_n": 632,
+     "genus_tier_pct": 46.3,
+     "genus_tier_iso_pct": 1.6,
+     "marginal_n": 401,
+     "marginal_pct": 29.4,
+     "marginal_iso_pct": 0.6
+    }
+   }
+  },
+  {
+   "fold": 5,
+   "held_out_family": "Aeromonadaceae",
+   "n_train_species": 1372,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 78,
+     "species_tier_pct": 5.7,
+     "species_tier_iso_pct": 89.2,
+     "genus_tier_n": 500,
+     "genus_tier_pct": 36.4,
+     "genus_tier_iso_pct": 6.9,
+     "marginal_n": 794,
+     "marginal_pct": 57.9,
+     "marginal_iso_pct": 3.9
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 206,
+     "species_tier_pct": 15.0,
+     "species_tier_iso_pct": 96.0,
+     "genus_tier_n": 645,
+     "genus_tier_pct": 47.0,
+     "genus_tier_iso_pct": 3.0,
+     "marginal_n": 521,
+     "marginal_pct": 38.0,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 324,
+     "species_tier_pct": 23.6,
+     "species_tier_iso_pct": 97.7,
+     "genus_tier_n": 630,
+     "genus_tier_pct": 45.9,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 418,
+     "marginal_pct": 30.5,
+     "marginal_iso_pct": 0.6
+    }
+   }
+  },
+  {
+   "fold": 6,
+   "held_out_family": "Brevibacteriaceae",
+   "n_train_species": 1366,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 79,
+     "species_tier_pct": 5.8,
+     "species_tier_iso_pct": 89.4,
+     "genus_tier_n": 502,
+     "genus_tier_pct": 36.7,
+     "genus_tier_iso_pct": 6.8,
+     "marginal_n": 785,
+     "marginal_pct": 57.5,
+     "marginal_iso_pct": 3.9
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 208,
+     "species_tier_pct": 15.2,
+     "species_tier_iso_pct": 96.0,
+     "genus_tier_n": 638,
+     "genus_tier_pct": 46.7,
+     "genus_tier_iso_pct": 2.9,
+     "marginal_n": 520,
+     "marginal_pct": 38.1,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 328,
+     "species_tier_pct": 24.0,
+     "species_tier_iso_pct": 97.7,
+     "genus_tier_n": 654,
+     "genus_tier_pct": 47.9,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 384,
+     "marginal_pct": 28.1,
+     "marginal_iso_pct": 0.6
+    }
+   }
+  },
+  {
+   "fold": 7,
+   "held_out_family": "Sutterellaceae",
+   "n_train_species": 1344,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 81,
+     "species_tier_pct": 6.0,
+     "species_tier_iso_pct": 89.6,
+     "genus_tier_n": 503,
+     "genus_tier_pct": 37.4,
+     "genus_tier_iso_pct": 6.8,
+     "marginal_n": 760,
+     "marginal_pct": 56.5,
+     "marginal_iso_pct": 3.6
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 202,
+     "species_tier_pct": 15.0,
+     "species_tier_iso_pct": 95.9,
+     "genus_tier_n": 628,
+     "genus_tier_pct": 46.7,
+     "genus_tier_iso_pct": 3.1,
+     "marginal_n": 514,
+     "marginal_pct": 38.2,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 322,
+     "species_tier_pct": 24.0,
+     "species_tier_iso_pct": 97.7,
+     "genus_tier_n": 633,
+     "genus_tier_pct": 47.1,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 389,
+     "marginal_pct": 28.9,
+     "marginal_iso_pct": 0.6
+    }
+   }
+  },
+  {
+   "fold": 8,
+   "held_out_family": "Vibrionaceae",
+   "n_train_species": 1355,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 81,
+     "species_tier_pct": 6.0,
+     "species_tier_iso_pct": 89.6,
+     "genus_tier_n": 513,
+     "genus_tier_pct": 37.9,
+     "genus_tier_iso_pct": 7.0,
+     "marginal_n": 761,
+     "marginal_pct": 56.2,
+     "marginal_iso_pct": 3.4
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 212,
+     "species_tier_pct": 15.6,
+     "species_tier_iso_pct": 96.1,
+     "genus_tier_n": 635,
+     "genus_tier_pct": 46.9,
+     "genus_tier_iso_pct": 2.8,
+     "marginal_n": 508,
+     "marginal_pct": 37.5,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 317,
+     "species_tier_pct": 23.4,
+     "species_tier_iso_pct": 97.6,
+     "genus_tier_n": 621,
+     "genus_tier_pct": 45.8,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 417,
+     "marginal_pct": 30.8,
+     "marginal_iso_pct": 0.6
+    }
+   }
+  },
+  {
+   "fold": 9,
+   "held_out_family": "Dermacoccaceae",
+   "n_train_species": 1366,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 80,
+     "species_tier_pct": 5.9,
+     "species_tier_iso_pct": 89.5,
+     "genus_tier_n": 503,
+     "genus_tier_pct": 36.8,
+     "genus_tier_iso_pct": 6.9,
+     "marginal_n": 783,
+     "marginal_pct": 57.3,
+     "marginal_iso_pct": 3.7
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 211,
+     "species_tier_pct": 15.4,
+     "species_tier_iso_pct": 96.1,
+     "genus_tier_n": 631,
+     "genus_tier_pct": 46.2,
+     "genus_tier_iso_pct": 2.8,
+     "marginal_n": 524,
+     "marginal_pct": 38.4,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 321,
+     "species_tier_pct": 23.5,
+     "species_tier_iso_pct": 97.6,
+     "genus_tier_n": 654,
+     "genus_tier_pct": 47.9,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 391,
+     "marginal_pct": 28.6,
+     "marginal_iso_pct": 0.6
+    }
+   }
+  },
+  {
+   "fold": 10,
+   "held_out_family": "Helicobacteraceae",
+   "n_train_species": 1379,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 79,
+     "species_tier_pct": 5.7,
+     "species_tier_iso_pct": 89.3,
+     "genus_tier_n": 499,
+     "genus_tier_pct": 36.2,
+     "genus_tier_iso_pct": 6.8,
+     "marginal_n": 801,
+     "marginal_pct": 58.1,
+     "marginal_iso_pct": 3.9
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 207,
+     "species_tier_pct": 15.0,
+     "species_tier_iso_pct": 96.0,
+     "genus_tier_n": 647,
+     "genus_tier_pct": 46.9,
+     "genus_tier_iso_pct": 3.0,
+     "marginal_n": 525,
+     "marginal_pct": 38.1,
+     "marginal_iso_pct": 1.0
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 325,
+     "species_tier_pct": 23.6,
+     "species_tier_iso_pct": 97.7,
+     "genus_tier_n": 635,
+     "genus_tier_pct": 46.0,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 419,
+     "marginal_pct": 30.4,
+     "marginal_iso_pct": 0.6
+    }
+   }
+  },
+  {
+   "fold": 11,
+   "held_out_family": "Listeriaceae",
+   "n_train_species": 1379,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 78,
+     "species_tier_pct": 5.7,
+     "species_tier_iso_pct": 89.2,
+     "genus_tier_n": 503,
+     "genus_tier_pct": 36.5,
+     "genus_tier_iso_pct": 6.9,
+     "marginal_n": 798,
+     "marginal_pct": 57.9,
+     "marginal_iso_pct": 3.9
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 204,
+     "species_tier_pct": 14.8,
+     "species_tier_iso_pct": 95.9,
+     "genus_tier_n": 640,
+     "genus_tier_pct": 46.4,
+     "genus_tier_iso_pct": 3.0,
+     "marginal_n": 535,
+     "marginal_pct": 38.8,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 310,
+     "species_tier_pct": 22.5,
+     "species_tier_iso_pct": 97.5,
+     "genus_tier_n": 636,
+     "genus_tier_pct": 46.1,
+     "genus_tier_iso_pct": 1.8,
+     "marginal_n": 433,
+     "marginal_pct": 31.4,
+     "marginal_iso_pct": 0.7
+    }
+   }
+  },
+  {
+   "fold": 12,
+   "held_out_family": "Rhizobiaceae",
+   "n_train_species": 1376,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 79,
+     "species_tier_pct": 5.7,
+     "species_tier_iso_pct": 89.3,
+     "genus_tier_n": 504,
+     "genus_tier_pct": 36.6,
+     "genus_tier_iso_pct": 6.9,
+     "marginal_n": 793,
+     "marginal_pct": 57.6,
+     "marginal_iso_pct": 3.8
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 214,
+     "species_tier_pct": 15.6,
+     "species_tier_iso_pct": 96.2,
+     "genus_tier_n": 625,
+     "genus_tier_pct": 45.4,
+     "genus_tier_iso_pct": 2.8,
+     "marginal_n": 537,
+     "marginal_pct": 39.0,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 317,
+     "species_tier_pct": 23.0,
+     "species_tier_iso_pct": 97.6,
+     "genus_tier_n": 638,
+     "genus_tier_pct": 46.4,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 421,
+     "marginal_pct": 30.6,
+     "marginal_iso_pct": 0.7
+    }
+   }
+  },
+  {
+   "fold": 13,
+   "held_out_family": "Caulobacteraceae",
+   "n_train_species": 1358,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 78,
+     "species_tier_pct": 5.7,
+     "species_tier_iso_pct": 89.2,
+     "genus_tier_n": 509,
+     "genus_tier_pct": 37.5,
+     "genus_tier_iso_pct": 7.0,
+     "marginal_n": 771,
+     "marginal_pct": 56.8,
+     "marginal_iso_pct": 3.8
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 211,
+     "species_tier_pct": 15.5,
+     "species_tier_iso_pct": 96.1,
+     "genus_tier_n": 630,
+     "genus_tier_pct": 46.4,
+     "genus_tier_iso_pct": 2.8,
+     "marginal_n": 517,
+     "marginal_pct": 38.1,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 317,
+     "species_tier_pct": 23.3,
+     "species_tier_iso_pct": 97.6,
+     "genus_tier_n": 630,
+     "genus_tier_pct": 46.4,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 411,
+     "marginal_pct": 30.3,
+     "marginal_iso_pct": 0.7
+    }
+   }
+  },
+  {
+   "fold": 14,
+   "held_out_family": "Trichomonascaceae",
+   "n_train_species": 1375,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 83,
+     "species_tier_pct": 6.0,
+     "species_tier_iso_pct": 89.8,
+     "genus_tier_n": 482,
+     "genus_tier_pct": 35.1,
+     "genus_tier_iso_pct": 6.3,
+     "marginal_n": 810,
+     "marginal_pct": 58.9,
+     "marginal_iso_pct": 3.9
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 207,
+     "species_tier_pct": 15.1,
+     "species_tier_iso_pct": 96.0,
+     "genus_tier_n": 655,
+     "genus_tier_pct": 47.6,
+     "genus_tier_iso_pct": 3.0,
+     "marginal_n": 513,
+     "marginal_pct": 37.3,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 319,
+     "species_tier_pct": 23.2,
+     "species_tier_iso_pct": 97.6,
+     "genus_tier_n": 637,
+     "genus_tier_pct": 46.3,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 419,
+     "marginal_pct": 30.5,
+     "marginal_iso_pct": 0.6
+    }
+   }
+  },
+  {
+   "fold": 15,
+   "held_out_family": "Rikenellaceae",
+   "n_train_species": 1349,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 79,
+     "species_tier_pct": 5.9,
+     "species_tier_iso_pct": 89.3,
+     "genus_tier_n": 495,
+     "genus_tier_pct": 36.7,
+     "genus_tier_iso_pct": 6.9,
+     "marginal_n": 775,
+     "marginal_pct": 57.4,
+     "marginal_iso_pct": 3.8
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 206,
+     "species_tier_pct": 15.3,
+     "species_tier_iso_pct": 95.9,
+     "genus_tier_n": 626,
+     "genus_tier_pct": 46.4,
+     "genus_tier_iso_pct": 2.9,
+     "marginal_n": 517,
+     "marginal_pct": 38.3,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 326,
+     "species_tier_pct": 24.2,
+     "species_tier_iso_pct": 97.7,
+     "genus_tier_n": 628,
+     "genus_tier_pct": 46.6,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 395,
+     "marginal_pct": 29.3,
+     "marginal_iso_pct": 0.6
+    }
+   }
+  },
+  {
+   "fold": 16,
+   "held_out_family": "Legionellaceae",
+   "n_train_species": 1362,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 80,
+     "species_tier_pct": 5.9,
+     "species_tier_iso_pct": 89.4,
+     "genus_tier_n": 513,
+     "genus_tier_pct": 37.7,
+     "genus_tier_iso_pct": 6.8,
+     "marginal_n": 769,
+     "marginal_pct": 56.5,
+     "marginal_iso_pct": 3.8
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 207,
+     "species_tier_pct": 15.2,
+     "species_tier_iso_pct": 96.0,
+     "genus_tier_n": 635,
+     "genus_tier_pct": 46.6,
+     "genus_tier_iso_pct": 2.9,
+     "marginal_n": 520,
+     "marginal_pct": 38.2,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 311,
+     "species_tier_pct": 22.8,
+     "species_tier_iso_pct": 97.5,
+     "genus_tier_n": 655,
+     "genus_tier_pct": 48.1,
+     "genus_tier_iso_pct": 1.9,
+     "marginal_n": 396,
+     "marginal_pct": 29.1,
+     "marginal_iso_pct": 0.6
+    }
+   }
+  },
+  {
+   "fold": 17,
+   "held_out_family": "Peptococcaceae",
+   "n_train_species": 1363,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 79,
+     "species_tier_pct": 5.8,
+     "species_tier_iso_pct": 89.3,
+     "genus_tier_n": 505,
+     "genus_tier_pct": 37.1,
+     "genus_tier_iso_pct": 7.0,
+     "marginal_n": 779,
+     "marginal_pct": 57.2,
+     "marginal_iso_pct": 3.7
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 206,
+     "species_tier_pct": 15.1,
+     "species_tier_iso_pct": 95.9,
+     "genus_tier_n": 633,
+     "genus_tier_pct": 46.4,
+     "genus_tier_iso_pct": 3.0,
+     "marginal_n": 524,
+     "marginal_pct": 38.4,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 318,
+     "species_tier_pct": 23.3,
+     "species_tier_iso_pct": 97.6,
+     "genus_tier_n": 646,
+     "genus_tier_pct": 47.4,
+     "genus_tier_iso_pct": 1.8,
+     "marginal_n": 399,
+     "marginal_pct": 29.3,
+     "marginal_iso_pct": 0.6
+    }
+   }
+  },
+  {
+   "fold": 18,
+   "held_out_family": "Mycoplasmataceae",
+   "n_train_species": 1360,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 76,
+     "species_tier_pct": 5.6,
+     "species_tier_iso_pct": 89.0,
+     "genus_tier_n": 518,
+     "genus_tier_pct": 38.1,
+     "genus_tier_iso_pct": 7.5,
+     "marginal_n": 766,
+     "marginal_pct": 56.3,
+     "marginal_iso_pct": 3.6
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 207,
+     "species_tier_pct": 15.2,
+     "species_tier_iso_pct": 96.0,
+     "genus_tier_n": 651,
+     "genus_tier_pct": 47.9,
+     "genus_tier_iso_pct": 3.0,
+     "marginal_n": 502,
+     "marginal_pct": 36.9,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 324,
+     "species_tier_pct": 23.8,
+     "species_tier_iso_pct": 97.7,
+     "genus_tier_n": 608,
+     "genus_tier_pct": 44.7,
+     "genus_tier_iso_pct": 1.6,
+     "marginal_n": 428,
+     "marginal_pct": 31.5,
+     "marginal_iso_pct": 0.7
+    }
+   }
+  },
+  {
+   "fold": 19,
+   "held_out_family": "Acidaminococcaceae",
+   "n_train_species": 1381,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 79,
+     "species_tier_pct": 5.7,
+     "species_tier_iso_pct": 89.3,
+     "genus_tier_n": 502,
+     "genus_tier_pct": 36.4,
+     "genus_tier_iso_pct": 6.9,
+     "marginal_n": 800,
+     "marginal_pct": 57.9,
+     "marginal_iso_pct": 3.8
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 212,
+     "species_tier_pct": 15.4,
+     "species_tier_iso_pct": 96.1,
+     "genus_tier_n": 626,
+     "genus_tier_pct": 45.3,
+     "genus_tier_iso_pct": 2.8,
+     "marginal_n": 543,
+     "marginal_pct": 39.3,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 327,
+     "species_tier_pct": 23.7,
+     "species_tier_iso_pct": 97.7,
+     "genus_tier_n": 630,
+     "genus_tier_pct": 45.6,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 424,
+     "marginal_pct": 30.7,
+     "marginal_iso_pct": 0.6
+    }
+   }
+  },
+  {
+   "fold": 20,
+   "held_out_family": "Saccharomycodaceae",
+   "n_train_species": 1373,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 78,
+     "species_tier_pct": 5.7,
+     "species_tier_iso_pct": 89.2,
+     "genus_tier_n": 500,
+     "genus_tier_pct": 36.4,
+     "genus_tier_iso_pct": 6.9,
+     "marginal_n": 795,
+     "marginal_pct": 57.9,
+     "marginal_iso_pct": 3.9
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 208,
+     "species_tier_pct": 15.1,
+     "species_tier_iso_pct": 96.0,
+     "genus_tier_n": 634,
+     "genus_tier_pct": 46.2,
+     "genus_tier_iso_pct": 2.9,
+     "marginal_n": 531,
+     "marginal_pct": 38.7,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 324,
+     "species_tier_pct": 23.6,
+     "species_tier_iso_pct": 97.7,
+     "genus_tier_n": 633,
+     "genus_tier_pct": 46.1,
+     "genus_tier_iso_pct": 1.6,
+     "marginal_n": 416,
+     "marginal_pct": 30.3,
+     "marginal_iso_pct": 0.7
+    }
+   }
+  },
+  {
+   "fold": 21,
+   "held_out_family": "Sporidiobolaceae",
+   "n_train_species": 1394,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 77,
+     "species_tier_pct": 5.5,
+     "species_tier_iso_pct": 89.1,
+     "genus_tier_n": 501,
+     "genus_tier_pct": 35.9,
+     "genus_tier_iso_pct": 7.0,
+     "marginal_n": 816,
+     "marginal_pct": 58.5,
+     "marginal_iso_pct": 3.9
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 216,
+     "species_tier_pct": 15.5,
+     "species_tier_iso_pct": 96.1,
+     "genus_tier_n": 641,
+     "genus_tier_pct": 46.0,
+     "genus_tier_iso_pct": 2.8,
+     "marginal_n": 537,
+     "marginal_pct": 38.5,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 320,
+     "species_tier_pct": 23.0,
+     "species_tier_iso_pct": 97.6,
+     "genus_tier_n": 635,
+     "genus_tier_pct": 45.6,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 439,
+     "marginal_pct": 31.5,
+     "marginal_iso_pct": 0.7
+    }
+   }
+  },
+  {
+   "fold": 22,
+   "held_out_family": "Nectriaceae",
+   "n_train_species": 1358,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 80,
+     "species_tier_pct": 5.9,
+     "species_tier_iso_pct": 89.4,
+     "genus_tier_n": 502,
+     "genus_tier_pct": 37.0,
+     "genus_tier_iso_pct": 6.9,
+     "marginal_n": 776,
+     "marginal_pct": 57.1,
+     "marginal_iso_pct": 3.7
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 207,
+     "species_tier_pct": 15.2,
+     "species_tier_iso_pct": 95.9,
+     "genus_tier_n": 643,
+     "genus_tier_pct": 47.3,
+     "genus_tier_iso_pct": 3.1,
+     "marginal_n": 508,
+     "marginal_pct": 37.4,
+     "marginal_iso_pct": 1.0
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 323,
+     "species_tier_pct": 23.8,
+     "species_tier_iso_pct": 97.6,
+     "genus_tier_n": 618,
+     "genus_tier_pct": 45.5,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 417,
+     "marginal_pct": 30.7,
+     "marginal_iso_pct": 0.7
+    }
+   }
+  },
+  {
+   "fold": 23,
+   "held_out_family": "Cryptococcaceae",
+   "n_train_species": 1362,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 81,
+     "species_tier_pct": 5.9,
+     "species_tier_iso_pct": 89.6,
+     "genus_tier_n": 507,
+     "genus_tier_pct": 37.2,
+     "genus_tier_iso_pct": 6.8,
+     "marginal_n": 774,
+     "marginal_pct": 56.8,
+     "marginal_iso_pct": 3.7
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 210,
+     "species_tier_pct": 15.4,
+     "species_tier_iso_pct": 96.0,
+     "genus_tier_n": 626,
+     "genus_tier_pct": 46.0,
+     "genus_tier_iso_pct": 2.8,
+     "marginal_n": 526,
+     "marginal_pct": 38.6,
+     "marginal_iso_pct": 1.2
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 321,
+     "species_tier_pct": 23.6,
+     "species_tier_iso_pct": 97.6,
+     "genus_tier_n": 646,
+     "genus_tier_pct": 47.4,
+     "genus_tier_iso_pct": 1.8,
+     "marginal_n": 395,
+     "marginal_pct": 29.0,
+     "marginal_iso_pct": 0.6
+    }
+   }
+  },
+  {
+   "fold": 24,
+   "held_out_family": "Sphingobacteriaceae",
+   "n_train_species": 1349,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 79,
+     "species_tier_pct": 5.9,
+     "species_tier_iso_pct": 89.3,
+     "genus_tier_n": 496,
+     "genus_tier_pct": 36.8,
+     "genus_tier_iso_pct": 6.8,
+     "marginal_n": 774,
+     "marginal_pct": 57.4,
+     "marginal_iso_pct": 3.9
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 208,
+     "species_tier_pct": 15.4,
+     "species_tier_iso_pct": 96.0,
+     "genus_tier_n": 635,
+     "genus_tier_pct": 47.1,
+     "genus_tier_iso_pct": 2.9,
+     "marginal_n": 506,
+     "marginal_pct": 37.5,
+     "marginal_iso_pct": 1.2
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 301,
+     "species_tier_pct": 22.3,
+     "species_tier_iso_pct": 97.4,
+     "genus_tier_n": 649,
+     "genus_tier_pct": 48.1,
+     "genus_tier_iso_pct": 1.9,
+     "marginal_n": 399,
+     "marginal_pct": 29.6,
+     "marginal_iso_pct": 0.7
+    }
+   }
+  },
+  {
+   "fold": 25,
+   "held_out_family": "Roseomonadaceae",
+   "n_train_species": 1356,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 79,
+     "species_tier_pct": 5.8,
+     "species_tier_iso_pct": 89.3,
+     "genus_tier_n": 516,
+     "genus_tier_pct": 38.1,
+     "genus_tier_iso_pct": 7.1,
+     "marginal_n": 761,
+     "marginal_pct": 56.1,
+     "marginal_iso_pct": 3.6
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 209,
+     "species_tier_pct": 15.4,
+     "species_tier_iso_pct": 96.0,
+     "genus_tier_n": 636,
+     "genus_tier_pct": 46.9,
+     "genus_tier_iso_pct": 2.9,
+     "marginal_n": 511,
+     "marginal_pct": 37.7,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 328,
+     "species_tier_pct": 24.2,
+     "species_tier_iso_pct": 97.7,
+     "genus_tier_n": 625,
+     "genus_tier_pct": 46.1,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 403,
+     "marginal_pct": 29.7,
+     "marginal_iso_pct": 0.6
+    }
+   }
+  },
+  {
+   "fold": 26,
+   "held_out_family": "Kytococcaceae",
+   "n_train_species": 1379,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 80,
+     "species_tier_pct": 5.8,
+     "species_tier_iso_pct": 89.5,
+     "genus_tier_n": 523,
+     "genus_tier_pct": 37.9,
+     "genus_tier_iso_pct": 6.9,
+     "marginal_n": 776,
+     "marginal_pct": 56.3,
+     "marginal_iso_pct": 3.7
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 205,
+     "species_tier_pct": 14.9,
+     "species_tier_iso_pct": 95.9,
+     "genus_tier_n": 653,
+     "genus_tier_pct": 47.4,
+     "genus_tier_iso_pct": 2.9,
+     "marginal_n": 521,
+     "marginal_pct": 37.8,
+     "marginal_iso_pct": 1.2
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 329,
+     "species_tier_pct": 23.9,
+     "species_tier_iso_pct": 97.7,
+     "genus_tier_n": 650,
+     "genus_tier_pct": 47.1,
+     "genus_tier_iso_pct": 1.6,
+     "marginal_n": 400,
+     "marginal_pct": 29.0,
+     "marginal_iso_pct": 0.7
+    }
+   }
+  },
+  {
+   "fold": 27,
+   "held_out_family": "Blastomonadaceae",
+   "n_train_species": 1364,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 82,
+     "species_tier_pct": 6.0,
+     "species_tier_iso_pct": 89.7,
+     "genus_tier_n": 502,
+     "genus_tier_pct": 36.8,
+     "genus_tier_iso_pct": 6.5,
+     "marginal_n": 780,
+     "marginal_pct": 57.2,
+     "marginal_iso_pct": 3.8
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 212,
+     "species_tier_pct": 15.5,
+     "species_tier_iso_pct": 96.1,
+     "genus_tier_n": 634,
+     "genus_tier_pct": 46.5,
+     "genus_tier_iso_pct": 2.9,
+     "marginal_n": 518,
+     "marginal_pct": 38.0,
+     "marginal_iso_pct": 1.0
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 317,
+     "species_tier_pct": 23.2,
+     "species_tier_iso_pct": 97.6,
+     "genus_tier_n": 626,
+     "genus_tier_pct": 45.9,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 421,
+     "marginal_pct": 30.9,
+     "marginal_iso_pct": 0.6
+    }
+   }
+  },
+  {
+   "fold": 28,
+   "held_out_family": "Shewanellaceae",
+   "n_train_species": 1392,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 81,
+     "species_tier_pct": 5.8,
+     "species_tier_iso_pct": 89.6,
+     "genus_tier_n": 506,
+     "genus_tier_pct": 36.4,
+     "genus_tier_iso_pct": 6.6,
+     "marginal_n": 805,
+     "marginal_pct": 57.8,
+     "marginal_iso_pct": 3.8
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 211,
+     "species_tier_pct": 15.2,
+     "species_tier_iso_pct": 96.1,
+     "genus_tier_n": 635,
+     "genus_tier_pct": 45.6,
+     "genus_tier_iso_pct": 2.8,
+     "marginal_n": 546,
+     "marginal_pct": 39.2,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 316,
+     "species_tier_pct": 22.7,
+     "species_tier_iso_pct": 97.6,
+     "genus_tier_n": 650,
+     "genus_tier_pct": 46.7,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 426,
+     "marginal_pct": 30.6,
+     "marginal_iso_pct": 0.6
+    }
+   }
+  },
+  {
+   "fold": 29,
+   "held_out_family": "Promicromonosporaceae",
+   "n_train_species": 1350,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 79,
+     "species_tier_pct": 5.9,
+     "species_tier_iso_pct": 89.3,
+     "genus_tier_n": 495,
+     "genus_tier_pct": 36.7,
+     "genus_tier_iso_pct": 6.9,
+     "marginal_n": 776,
+     "marginal_pct": 57.5,
+     "marginal_iso_pct": 3.8
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 215,
+     "species_tier_pct": 15.9,
+     "species_tier_iso_pct": 96.1,
+     "genus_tier_n": 618,
+     "genus_tier_pct": 45.8,
+     "genus_tier_iso_pct": 2.7,
+     "marginal_n": 517,
+     "marginal_pct": 38.3,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 321,
+     "species_tier_pct": 23.8,
+     "species_tier_iso_pct": 97.7,
+     "genus_tier_n": 631,
+     "genus_tier_pct": 46.7,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 398,
+     "marginal_pct": 29.5,
+     "marginal_iso_pct": 0.7
+    }
+   }
+  },
+  {
+   "fold": 30,
+   "held_out_family": "Gordoniaceae",
+   "n_train_species": 1371,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 81,
+     "species_tier_pct": 5.9,
+     "species_tier_iso_pct": 89.6,
+     "genus_tier_n": 502,
+     "genus_tier_pct": 36.6,
+     "genus_tier_iso_pct": 6.5,
+     "marginal_n": 788,
+     "marginal_pct": 57.5,
+     "marginal_iso_pct": 3.9
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 209,
+     "species_tier_pct": 15.2,
+     "species_tier_iso_pct": 96.0,
+     "genus_tier_n": 663,
+     "genus_tier_pct": 48.4,
+     "genus_tier_iso_pct": 3.0,
+     "marginal_n": 499,
+     "marginal_pct": 36.4,
+     "marginal_iso_pct": 1.0
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 321,
+     "species_tier_pct": 23.4,
+     "species_tier_iso_pct": 97.7,
+     "genus_tier_n": 630,
+     "genus_tier_pct": 46.0,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 420,
+     "marginal_pct": 30.6,
+     "marginal_iso_pct": 0.7
+    }
+   }
+  },
+  {
+   "fold": 31,
+   "held_out_family": "Rhizopodaceae",
+   "n_train_species": 1380,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 76,
+     "species_tier_pct": 5.5,
+     "species_tier_iso_pct": 88.9,
+     "genus_tier_n": 530,
+     "genus_tier_pct": 38.4,
+     "genus_tier_iso_pct": 7.4,
+     "marginal_n": 774,
+     "marginal_pct": 56.1,
+     "marginal_iso_pct": 3.7
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 206,
+     "species_tier_pct": 14.9,
+     "species_tier_iso_pct": 95.9,
+     "genus_tier_n": 660,
+     "genus_tier_pct": 47.8,
+     "genus_tier_iso_pct": 3.0,
+     "marginal_n": 514,
+     "marginal_pct": 37.2,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 318,
+     "species_tier_pct": 23.0,
+     "species_tier_iso_pct": 97.6,
+     "genus_tier_n": 661,
+     "genus_tier_pct": 47.9,
+     "genus_tier_iso_pct": 1.8,
+     "marginal_n": 401,
+     "marginal_pct": 29.1,
+     "marginal_iso_pct": 0.6
+    }
+   }
+  },
+  {
+   "fold": 32,
+   "held_out_family": "Eremomycetaceae",
+   "n_train_species": 1349,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 81,
+     "species_tier_pct": 6.0,
+     "species_tier_iso_pct": 89.6,
+     "genus_tier_n": 511,
+     "genus_tier_pct": 37.9,
+     "genus_tier_iso_pct": 6.8,
+     "marginal_n": 757,
+     "marginal_pct": 56.1,
+     "marginal_iso_pct": 3.7
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 205,
+     "species_tier_pct": 15.2,
+     "species_tier_iso_pct": 95.9,
+     "genus_tier_n": 632,
+     "genus_tier_pct": 46.8,
+     "genus_tier_iso_pct": 2.9,
+     "marginal_n": 512,
+     "marginal_pct": 38.0,
+     "marginal_iso_pct": 1.2
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 323,
+     "species_tier_pct": 23.9,
+     "species_tier_iso_pct": 97.7,
+     "genus_tier_n": 633,
+     "genus_tier_pct": 46.9,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 393,
+     "marginal_pct": 29.1,
+     "marginal_iso_pct": 0.6
+    }
+   }
+  },
+  {
+   "fold": 33,
+   "held_out_family": "Tsukamurellaceae",
+   "n_train_species": 1371,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 78,
+     "species_tier_pct": 5.7,
+     "species_tier_iso_pct": 89.2,
+     "genus_tier_n": 520,
+     "genus_tier_pct": 37.9,
+     "genus_tier_iso_pct": 7.1,
+     "marginal_n": 773,
+     "marginal_pct": 56.4,
+     "marginal_iso_pct": 3.7
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 209,
+     "species_tier_pct": 15.2,
+     "species_tier_iso_pct": 96.0,
+     "genus_tier_n": 657,
+     "genus_tier_pct": 47.9,
+     "genus_tier_iso_pct": 3.0,
+     "marginal_n": 505,
+     "marginal_pct": 36.8,
+     "marginal_iso_pct": 1.0
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 322,
+     "species_tier_pct": 23.5,
+     "species_tier_iso_pct": 97.7,
+     "genus_tier_n": 659,
+     "genus_tier_pct": 48.1,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 390,
+     "marginal_pct": 28.4,
+     "marginal_iso_pct": 0.6
+    }
+   }
+  },
+  {
+   "fold": 34,
+   "held_out_family": "Saccotheciaceae",
+   "n_train_species": 1351,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 78,
+     "species_tier_pct": 5.8,
+     "species_tier_iso_pct": 89.2,
+     "genus_tier_n": 534,
+     "genus_tier_pct": 39.5,
+     "genus_tier_iso_pct": 7.1,
+     "marginal_n": 739,
+     "marginal_pct": 54.7,
+     "marginal_iso_pct": 3.7
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 205,
+     "species_tier_pct": 15.2,
+     "species_tier_iso_pct": 95.9,
+     "genus_tier_n": 640,
+     "genus_tier_pct": 47.4,
+     "genus_tier_iso_pct": 2.9,
+     "marginal_n": 506,
+     "marginal_pct": 37.5,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 323,
+     "species_tier_pct": 23.9,
+     "species_tier_iso_pct": 97.7,
+     "genus_tier_n": 634,
+     "genus_tier_pct": 46.9,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 394,
+     "marginal_pct": 29.2,
+     "marginal_iso_pct": 0.6
+    }
+   }
+  },
+  {
+   "fold": 35,
+   "held_out_family": "Bartonellaceae",
+   "n_train_species": 1363,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 78,
+     "species_tier_pct": 5.7,
+     "species_tier_iso_pct": 89.2,
+     "genus_tier_n": 535,
+     "genus_tier_pct": 39.3,
+     "genus_tier_iso_pct": 7.1,
+     "marginal_n": 750,
+     "marginal_pct": 55.0,
+     "marginal_iso_pct": 3.7
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 207,
+     "species_tier_pct": 15.2,
+     "species_tier_iso_pct": 96.0,
+     "genus_tier_n": 637,
+     "genus_tier_pct": 46.7,
+     "genus_tier_iso_pct": 2.8,
+     "marginal_n": 519,
+     "marginal_pct": 38.1,
+     "marginal_iso_pct": 1.2
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 327,
+     "species_tier_pct": 24.0,
+     "species_tier_iso_pct": 97.7,
+     "genus_tier_n": 640,
+     "genus_tier_pct": 47.0,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 396,
+     "marginal_pct": 29.1,
+     "marginal_iso_pct": 0.5
+    }
+   }
+  },
+  {
+   "fold": 36,
+   "held_out_family": "Ophiocordycipitaceae",
+   "n_train_species": 1382,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 82,
+     "species_tier_pct": 5.9,
+     "species_tier_iso_pct": 89.6,
+     "genus_tier_n": 500,
+     "genus_tier_pct": 36.2,
+     "genus_tier_iso_pct": 6.5,
+     "marginal_n": 800,
+     "marginal_pct": 57.9,
+     "marginal_iso_pct": 3.8
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 208,
+     "species_tier_pct": 15.1,
+     "species_tier_iso_pct": 96.0,
+     "genus_tier_n": 660,
+     "genus_tier_pct": 47.8,
+     "genus_tier_iso_pct": 2.9,
+     "marginal_n": 514,
+     "marginal_pct": 37.2,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 315,
+     "species_tier_pct": 22.8,
+     "species_tier_iso_pct": 97.6,
+     "genus_tier_n": 662,
+     "genus_tier_pct": 47.9,
+     "genus_tier_iso_pct": 1.8,
+     "marginal_n": 405,
+     "marginal_pct": 29.3,
+     "marginal_iso_pct": 0.6
+    }
+   }
+  },
+  {
+   "fold": 37,
+   "held_out_family": "Ajellomycetaceae",
+   "n_train_species": 1353,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 81,
+     "species_tier_pct": 6.0,
+     "species_tier_iso_pct": 89.6,
+     "genus_tier_n": 495,
+     "genus_tier_pct": 36.6,
+     "genus_tier_iso_pct": 6.5,
+     "marginal_n": 777,
+     "marginal_pct": 57.4,
+     "marginal_iso_pct": 3.9
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 208,
+     "species_tier_pct": 15.4,
+     "species_tier_iso_pct": 96.0,
+     "genus_tier_n": 640,
+     "genus_tier_pct": 47.3,
+     "genus_tier_iso_pct": 2.9,
+     "marginal_n": 505,
+     "marginal_pct": 37.3,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 320,
+     "species_tier_pct": 23.7,
+     "species_tier_iso_pct": 97.6,
+     "genus_tier_n": 614,
+     "genus_tier_pct": 45.4,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 419,
+     "marginal_pct": 31.0,
+     "marginal_iso_pct": 0.7
+    }
+   }
+  },
+  {
+   "fold": 38,
+   "held_out_family": "Mucoraceae",
+   "n_train_species": 1370,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 79,
+     "species_tier_pct": 5.8,
+     "species_tier_iso_pct": 89.3,
+     "genus_tier_n": 502,
+     "genus_tier_pct": 36.6,
+     "genus_tier_iso_pct": 6.9,
+     "marginal_n": 789,
+     "marginal_pct": 57.6,
+     "marginal_iso_pct": 3.8
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 207,
+     "species_tier_pct": 15.1,
+     "species_tier_iso_pct": 96.0,
+     "genus_tier_n": 652,
+     "genus_tier_pct": 47.6,
+     "genus_tier_iso_pct": 3.0,
+     "marginal_n": 511,
+     "marginal_pct": 37.3,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 324,
+     "species_tier_pct": 23.6,
+     "species_tier_iso_pct": 97.7,
+     "genus_tier_n": 648,
+     "genus_tier_pct": 47.3,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 398,
+     "marginal_pct": 29.1,
+     "marginal_iso_pct": 0.6
+    }
+   }
+  },
+  {
+   "fold": 39,
+   "held_out_family": "Streptomycetaceae",
+   "n_train_species": 1353,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 81,
+     "species_tier_pct": 6.0,
+     "species_tier_iso_pct": 89.6,
+     "genus_tier_n": 508,
+     "genus_tier_pct": 37.5,
+     "genus_tier_iso_pct": 6.8,
+     "marginal_n": 764,
+     "marginal_pct": 56.5,
+     "marginal_iso_pct": 3.7
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 209,
+     "species_tier_pct": 15.4,
+     "species_tier_iso_pct": 96.0,
+     "genus_tier_n": 639,
+     "genus_tier_pct": 47.2,
+     "genus_tier_iso_pct": 2.9,
+     "marginal_n": 505,
+     "marginal_pct": 37.3,
+     "marginal_iso_pct": 1.1
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 319,
+     "species_tier_pct": 23.6,
+     "species_tier_iso_pct": 97.6,
+     "genus_tier_n": 625,
+     "genus_tier_pct": 46.2,
+     "genus_tier_iso_pct": 1.7,
+     "marginal_n": 409,
+     "marginal_pct": 30.2,
+     "marginal_iso_pct": 0.7
+    }
+   }
+  },
+  {
+   "fold": 40,
+   "held_out_family": "Hypocreaceae",
+   "n_train_species": 1367,
+   "tiers": {
+    "0.01": {
+     "need": 99,
+     "species_tier_n": 79,
+     "species_tier_pct": 5.8,
+     "species_tier_iso_pct": 89.3,
+     "genus_tier_n": 517,
+     "genus_tier_pct": 37.8,
+     "genus_tier_iso_pct": 7.0,
+     "marginal_n": 771,
+     "marginal_pct": 56.4,
+     "marginal_iso_pct": 3.7
+    },
+    "0.05": {
+     "need": 19,
+     "species_tier_n": 209,
+     "species_tier_pct": 15.3,
+     "species_tier_iso_pct": 96.0,
+     "genus_tier_n": 664,
+     "genus_tier_pct": 48.6,
+     "genus_tier_iso_pct": 3.0,
+     "marginal_n": 494,
+     "marginal_pct": 36.1,
+     "marginal_iso_pct": 1.0
+    },
+    "0.1": {
+     "need": 9,
+     "species_tier_n": 314,
+     "species_tier_pct": 23.0,
+     "species_tier_iso_pct": 97.6,
+     "genus_tier_n": 630,
+     "genus_tier_pct": 46.1,
+     "genus_tier_iso_pct": 1.8,
+     "marginal_n": 423,
+     "marginal_pct": 30.9,
+     "marginal_iso_pct": 0.7
+    }
+   }
+  }
+ ]
+}
