@@ -1,0 +1,21 @@
+{
+ "recorded": "2026-12-06",
+ "source_deposit": "RKI_CC-BY-NC",
+ "concept_doi": "10.5281/zenodo.22993441",
+ "file": "dense_profiles.h5",
+ "released_bins": 18000,
+ "mz_min": 2000.5,
+ "mz_max": 19999.5,
+ "mz_step_da": 1.0,
+ "mz_step_uniform": true,
+ "dtype": "float32",
+ "chunks": [
+  64,
+  18000
+ ],
+ "n_spectra_this_deposit": 11055,
+ "coarse_bin_da": 3,
+ "model_input_bins": 6000,
+ "coarse_rule": "sum of adjacent released bins; 18000 = 3 x 6000 exactly, no remainder",
+ "note": "§2.3/§2.4 의 격자 주장을 실제 파일에서 확인한 기록. check_all [15] 가 본문 수치와의 일치를 검사한다."
+}

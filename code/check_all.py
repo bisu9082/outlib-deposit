@@ -289,6 +289,32 @@ for f in TEX:
 if bad9: fails.append("열거 개수")
 print(f"      {'정합' if not bad9 else f'{bad9}건 불일치'}")
 
+# 15 코퍼스 격자 기록 — 본문의 격자 주장이 실제 파일에서 확인된 기록과 맞는가
+#   §2.3 의 18000/6000/2000.5-19999.5 는 문서에서 추론한 것이 아니라 배포 파일에서
+#   읽은 것이다. 코퍼스가 개정되어 격자가 바뀌면 조용히 틀리는 대신 여기서 깨진다.
+print("[15] 코퍼스 격자 기록")
+bad15 = 0
+cf = ROOT / "results" / "corpus_format.json"
+if not cf.exists():
+    print("      !! corpus_format.json 없음"); bad15 += 1
+else:
+    r = json.loads(cf.read_text(encoding="utf-8"))
+    src = strip_comments((ROOT / "latex/02_methods.tex").read_text(encoding="utf-8")).replace("{,}", "")
+    if r["released_bins"] % r["coarse_bin_da"]:
+        print("      !! 거친 비닝이 정수 분할이 아니다"); bad15 += 1
+    if r["released_bins"] // r["coarse_bin_da"] != r["model_input_bins"]:
+        print("      !! model_input_bins 가 released/coarse 와 다르다"); bad15 += 1
+    if not r.get("mz_step_uniform"):
+        print("      !! 격자 간격이 균일하지 않다 — 합 비닝 전제가 깨진다"); bad15 += 1
+    for key, val in (("released_bins", str(r["released_bins"])),
+                     ("model_input_bins", str(r["model_input_bins"])),
+                     ("mz_min", f'{r["mz_min"]:g}'),
+                     ("mz_max", f'{r["mz_max"]:g}')):
+        if val not in src:
+            print(f"      !! 본문에 없음: {key} = {val}"); bad15 += 1
+if bad15: fails.append("코퍼스 격자")
+print(f"      {'정합' if not bad15 else f'{bad15}건 불일치'}")
+
 print("=" * 62)
 print(("[투고 모드] " if SUBMIT else "") + "전체 PASS" if not fails else ("[투고 모드] " if SUBMIT else "") + f"전체 FAIL — {', '.join(sorted(set(fails)))}")
 sys.exit(1 if fails else 0)

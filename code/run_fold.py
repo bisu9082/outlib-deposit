@@ -31,6 +31,86 @@ class SpectrumSource:
     def labels(self, iso_idx): raise NotImplementedError
 
 
+class HarmonisedSource(SpectrumSource):
+    """조화 코퍼스 공급자. **실제 스펙트럼을 읽는다.**
+
+    릴리스는 m/z 2000.5–19999.5 를 1 Da 로 집계한 18,000 bin 이다. §2.3 이
+    "거친 비닝은 인접 released bin 의 합" 이라 쓴 대로, 3 Da 는 인접 세 bin 을
+    더해 6,000 bin 을 만든다 — §2.4 모델 입력 차원과 일치한다.
+
+    h5 청크가 (64, 18000) 이므로 행을 정렬해 읽어야 청크를 여러 번 건드리지
+    않는다. isolate 단위로 요청이 들어오면 그 isolate 의 모든 스펙트럼 행을
+    모아 정렬한 뒤 한 번에 읽는다.
+    """
+
+    def __init__(self, h5_path, row_index_path, meta_path, bin_da=3, source=None):
+        import h5py, pyarrow.parquet as pq
+        self.h5_path = str(h5_path)
+        self._f = h5py.File(self.h5_path, "r")
+        self._X = self._f["intensity"]
+        n_released = self._X.shape[1]
+        if n_released % bin_da:
+            raise ValueError(f"released bin {n_released} 이 {bin_da} 로 나뉘지 않는다")
+        self.bin_da = bin_da
+        self.n_bins = n_released // bin_da
+
+        ri = pq.read_table(row_index_path).to_pydict()
+        row_of_sid = dict(zip(ri["spectrum_id"], ri["dense_row"]))
+
+        cols = ["spectrum_id", "species", "isolate_id", "source_dataset",
+                "usable", "mixed_culture", "unreliable_id", "family", "genus"]
+        m = pq.read_table(meta_path, columns=cols)
+        d = {c: m.column(c).to_pylist() for c in cols}
+        self.rows_of_iso, sp_of_iso = {}, {}
+        for i in range(len(d["spectrum_id"])):
+            sid = d["spectrum_id"][i]
+            r = row_of_sid.get(sid)
+            if r is None:
+                continue
+            if (d["usable"][i] is False or d["species"][i] is None
+                    or d["isolate_id"][i] is None or d["mixed_culture"][i] is True
+                    or d["unreliable_id"][i] is True or d["family"][i] is None
+                    or d["genus"][i] is None):
+                continue
+            if source is not None and d["source_dataset"][i] != source:
+                continue
+            iso = d["isolate_id"][i]
+            self.rows_of_iso.setdefault(iso, []).append(int(r))
+            sp_of_iso.setdefault(iso, set()).add(d["species"][i])
+        # 라벨 다중 isolate 는 분할에서 이미 빠졌지만 여기서도 거른다
+        self.sp_of_iso = {k: next(iter(v)) for k, v in sp_of_iso.items() if len(v) == 1}
+        sps = sorted({s for s in self.sp_of_iso.values()})
+        self.code_of_sp = {s: i for i, s in enumerate(sps)}
+        self._iso_order = None
+
+    def bind(self, iso_order):
+        """분할의 isolate 순서를 알려준다. 인덱스가 이 순서를 가리킨다."""
+        self._iso_order = list(iso_order)
+        return self
+
+    def labels(self, iso_idx):
+        import numpy as np
+        return np.array([self.code_of_sp.get(
+            self.sp_of_iso.get(self._iso_order[i], None), -1) for i in iso_idx])
+
+    def matrix(self, iso_idx):
+        import numpy as np
+        rows, owner = [], []
+        for k, i in enumerate(iso_idx):
+            for r in self.rows_of_iso.get(self._iso_order[i], ()):
+                rows.append(r); owner.append(k)
+        if not rows:
+            return np.zeros((0, self.n_bins), np.float32), np.zeros(0, int)
+        rows = np.asarray(rows); owner = np.asarray(owner)
+        order = np.argsort(rows, kind="stable")       # h5 청크를 순서대로 훑는다
+        srt = rows[order]
+        raw = self._X[srt, :] if len(srt) > 1 else self._X[srt[0]:srt[0] + 1, :]
+        # 3 Da = 인접 released bin 세 개의 합 (§2.3)
+        X = raw.reshape(len(srt), self.n_bins, self.bin_da).sum(axis=2).astype(np.float32)
+        back = np.empty_like(order); back[order] = np.arange(len(order))
+        return X[back], owner
+
+
 class SyntheticSource(SpectrumSource):
     """배선 검사용. **결과가 아니다.** 종마다 다른 평균을 갖는 가우시안.
 
@@ -90,45 +170,45 @@ def train(X, y, n_classes, epochs, seed, device="cpu"):
     return m, losses
 
 
-def emit_scores(model, X, const, n_classes, ref=None):
+def emit_scores(model, X, const, n_classes, ref=None, batch=64):
     """**여섯** 점수 전부. 큰 값 = 미지 로 통일(§2.8).
 
-    ODIN 과 MC dropout 은 모델 호출이 필요해 scores.py 에 둘 수 없다 — 전자는
-    입력 기울기, 후자는 확률적 전방 통과를 쓴다. 상수는 모두 사전확약 파일에서
-    온다. ref 는 학습 파티션의 (특징, 마할라노비스 모델) 로, 거리·이웃 점수의
-    참조집합이다(§2.8: 참조집합 = 학습 파티션 전체).
+    **배치로 처리한다.** 파티션 전체를 한 번에 통과시키면 6,000 bin 에서
+    stem 활성값만 수 GB 가 되고 ODIN 은 역전파까지 필요하다. 합성 공급자는
+    256 bin 이라 이 문제가 드러나지 않았다 — 실제 스펙트럼에서 프로세스가
+    조용히 죽어서 알았다 (2026-12-06).
     """
     import torch
     model.eval()
-    Xt = torch.from_numpy(X).unsqueeze(1)
-    with torch.no_grad():
-        lg = model(Xt).numpy()
-        ft = model.embed(Xt).numpy()
-    out = {"msp": S.msp(lg), "energy": S.energy(lg, const["energy"]["T"])}
-
-    # ODIN — 온도조정 softmax 의 입력 기울기 방향으로 eps 섭동 후 재점수
     T, eps = const["odin"]["T"], const["odin"]["eps"]
-    xin = Xt.clone().requires_grad_(True)
-    (-torch.log_softmax(model(xin) / T, dim=1).max(dim=1).values.sum()).backward()
-    with torch.no_grad():
-        out["odin"] = S.msp((model(xin - eps * xin.grad.sign()) / T).numpy())
-
-    # MC dropout — dropout 을 켠 채 T 회 통과. 추론 비용이 다른 다섯과 같지
-    # 않다는 점은 §2.8 이 명시한다.
-    # **dropout 만** 켠다. model.train() 을 쓰면 BatchNorm 이동통계가 전방
-    # 통과마다 갱신되어 모델 자체가 바뀐다 — 50 회 통과 뒤 다음 파티션의 logit 이
-    # 달라져 커버리지가 0.95 에서 0.687 로 무너졌다 (2026-12-06, 통합 검사가 잡음).
     npass = const["mcdropout"]["passes"]
-    drops = [mod for mod in model.modules() if isinstance(mod, torch.nn.Dropout)]
-    for mod in drops:
-        mod.train()
-    with torch.no_grad():
-        P = np.stack([_softmax(model(Xt).numpy()) for _ in range(npass)])
-    for mod in drops:
-        mod.eval()
-    out["mcdropout"] = S.mc_dropout_entropy(P)
+    drops = [m for m in model.modules() if isinstance(m, torch.nn.Dropout)]
 
-    # 특징 기반 두 종 — 참조집합은 학습 파티션
+    lg_all, ft_all, odin_all, mc_all = [], [], [], []
+    for i in range(0, len(X), batch):
+        xb = torch.from_numpy(X[i:i + batch]).unsqueeze(1)
+        with torch.no_grad():
+            lg_all.append(model(xb).numpy())
+            ft_all.append(model.embed(xb).numpy())
+        # ODIN — 온도조정 softmax 의 입력 기울기 방향으로 eps 섭동 후 재점수
+        xin = xb.clone().requires_grad_(True)
+        (-torch.log_softmax(model(xin) / T, dim=1).max(dim=1).values.sum()).backward()
+        with torch.no_grad():
+            odin_all.append(S.msp((model(xin - eps * xin.grad.sign()) / T).numpy()))
+        # MC dropout — **dropout 만** 켠다. model.train() 은 BatchNorm 이동통계까지
+        # 갱신해 모델 자체를 바꾼다 (커버리지 0.95 -> 0.687 로 무너졌던 원인).
+        for m in drops:
+            m.train()
+        with torch.no_grad():
+            P = np.stack([_softmax(model(xb).numpy()) for _ in range(npass)])
+        for m in drops:
+            m.eval()
+        mc_all.append(S.mc_dropout_entropy(P))
+
+    lg = np.concatenate(lg_all); ft = np.concatenate(ft_all)
+    out = {"msp": S.msp(lg), "energy": S.energy(lg, const["energy"]["T"]),
+           "odin": np.concatenate(odin_all),
+           "mcdropout": np.concatenate(mc_all)}
     if ref is not None:
         out["mahalanobis"] = S.mahalanobis(ft, ref["maha"])
         out["knn"] = S.knn(ft, ref["feat"], const["knn"]["k"])
@@ -137,7 +217,8 @@ def emit_scores(model, X, const, n_classes, ref=None):
 
 def run(fold, part_dir, out_dir, source, epochs, device="cpu", index=None):
     t0 = time.time()
-    const = S.constants()["constants"]
+    _pc = S.constants()
+    const, GATE = _pc["constants"], _pc["run_validity"]
     iso, idx, meta = index if index is not None else load_fold(part_dir, fold)
     lab_all = source.labels(np.arange(len(iso)))
     classes = np.unique(lab_all[idx["train"]])
@@ -157,8 +238,10 @@ def run(fold, part_dir, out_dir, source, epochs, device="cpu", index=None):
     # 거리·이웃 점수의 참조집합: 학습 파티션의 특징 (§2.8)
     import torch
     model.eval()
-    with torch.no_grad():
-        ft_tr = model.embed(torch.from_numpy(Xtr[keep]).unsqueeze(1)).numpy()
+    Xk = Xtr[keep]
+    ft_tr = np.concatenate([
+        model.embed(torch.from_numpy(Xk[i:i + 64]).unsqueeze(1)).detach().numpy()
+        for i in range(0, len(Xk), 64)]) if len(Xk) else np.zeros((0, 256), np.float32)
     ref = {"feat": ft_tr,
            "maha": S.fit_mahalanobis(ft_tr, ytr[keep], n_classes)}
 
@@ -178,6 +261,7 @@ def run(fold, part_dir, out_dir, source, epochs, device="cpu", index=None):
     P_cal = _softmax(cal["logits"])[ok]
     s_cal = -P_cal[np.arange(len(P_cal)), cal["y"][ok]]
     genus_of_class = np.arange(n_classes)     # 합성에서는 속=클래스. 실제는 분류군 표에서.
+    validity = _validity({k: v[ok] for k, v in cal["scores"].items()}, s_cal, GATE)
     cals, covs = {}, {}
     for a in ALPHAS:
         c = K.calibrate(s_cal, cal["y"][ok], genus_of_class, a, n_classes)
@@ -215,10 +299,46 @@ def run(fold, part_dir, out_dir, source, epochs, device="cpu", index=None):
         "held_out_genus": meta["held_out_genus"],
         "n_classes": n_classes, "epochs": epochs,
         "losses": [round(x, 5) for x in losses],
-        "coverage": covs, "seconds": round(time.time() - t0, 1),
+        "coverage": covs, "validity": validity, "seconds": round(time.time() - t0, 1),
         "source": type(source).__name__,
     }, ensure_ascii=False, indent=1))
     return covs, out
+
+
+def _validity(cal_scores, s_cal, gate):
+    """실행 유효성 관문 (§2d, 사전확약 2026-12-06).
+
+    점수가 상수이면 유한표본 분위수가 그 상수와 같아져 모든 예측집합이 동일해지고,
+    커버리지는 1 로, $\hat\beta$ 는 0 으로 **구성상** 간다. 두 보장이 모델에
+    대해 아무것도 말하지 않는 상태다. RKI fold 8 (1 epoch) 에서 실제로 보았다:
+    logit 기반 네 점수가 상수, 커버리지 0.97, 기각율 0.
+
+    산포만 본다. 커버리지가 낮다·면적이 낮다는 이유로는 어떤 fold 도 빼지 않는다.
+    """
+    nd, rng = gate["degenerate_if"]["min_distinct_values"], gate["degenerate_if"]["min_range"]
+
+    def deg(v):
+        v = np.asarray(v, dtype=np.float64)
+        if v.size == 0:
+            return True, 0, 0.0
+        d = int(np.unique(v).size)
+        r = float(v.max() - v.min())
+        return (d < nd or r <= rng), d, r
+
+    per = {}
+    for k, v in cal_scores.items():
+        bad, d, r = deg(v)
+        per[k] = {"degenerate": bool(bad), "distinct": d, "range": r}
+    bad, d, r = deg(s_cal)
+    per["conformity"] = {"degenerate": bool(bad), "distinct": d, "range": r}
+
+    primary = per[S.PRIMARY]["degenerate"] or per["conformity"]["degenerate"]
+    return {"valid": not primary,
+            "invalid_cause": ("primary score degenerate on calibration partition"
+                              if primary else None),
+            "per_score": per,
+            "gate": gate["degenerate_if"],
+            "evaluated_on": gate["evaluated_on"]}
 
 
 def _softmax(z):
@@ -258,10 +378,33 @@ def main():
     ap.add_argument("--epochs", type=int, default=2)
     ap.add_argument("--synthetic", action="store_true",
                     help="합성 공급자로 배선만 검사한다. 결과가 아니다.")
+    ap.add_argument("--harmonised", nargs=3, metavar=("H5", "ROWIDX", "META"),
+                    help="실제 스펙트럼 공급자. 단일 deposit 분할과 함께 쓰면 "
+                         "**형식 검증**이지 결과가 아니다.")
+    ap.add_argument("--source", default=None, help="deposit 제한 (예: RKI)")
     ap.add_argument("--max-isolates", type=int, default=3000)
     a = ap.parse_args()
+    if a.harmonised:
+        h5, ri, meta = a.harmonised
+        src = HarmonisedSource(h5, ri, meta, source=a.source)
+        iso, idx, fmeta = load_fold(a.part, a.fold)
+        if a.max_isolates:
+            rng = np.random.default_rng(0)
+            idx = {k: (v if len(v) <= a.max_isolates
+                       else rng.choice(v, a.max_isolates, replace=False))
+                   for k, v in idx.items()}
+        src.bind(iso)
+        covs, out = run(a.fold, a.part, a.out, src, a.epochs, index=(iso, idx, fmeta))
+        print(f"[형식 검증 — 단일 deposit, 결과 아님] fold {a.fold} "
+              f"({fmeta['held_out_family']} / {fmeta['held_out_genus']})")
+        for k, v in covs.items():
+            print(f"  alpha={k}: 커버리지 {v['coverage']:.3f} | "
+                  f"내 기각 {v['rejection_in']:.3f} | 밖 기각 {v['rejection_out']:.3f} | "
+                  f"여백 중위 {v['margin_out']['median']:+.4f}")
+        print(f"  -> {out}")
+        return 0
     if not a.synthetic:
-        sys.exit("조화 코퍼스 공급자가 아직 없다. --synthetic 으로 배선만 검사하라.")
+        sys.exit("--synthetic 또는 --harmonised 를 지정하라.")
 
     index, src = synthetic_index(a.part, a.fold, a.max_isolates)
     meta = index[2]

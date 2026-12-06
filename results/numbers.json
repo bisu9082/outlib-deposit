@@ -708,5 +708,15 @@
  "parser_peaks_2_12k": {
   "value": 7,
   "tex": "7"
+ },
+ "released_bins": {
+  "value": 18000,
+  "tex": "18{,}000",
+  "source": "results/corpus_format.json — dense_profiles.h5 에서 직접 읽음 (2026-12-06)"
+ },
+ "model_input_bins": {
+  "value": 6000,
+  "tex": "6{,}000",
+  "source": "released_bins / bin_main = 18000 / 3, 나머지 0 (results/corpus_format.json)"
  }
 }
