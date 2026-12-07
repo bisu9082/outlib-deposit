@@ -43,30 +43,46 @@ class HarmonisedSource(SpectrumSource):
     모아 정렬한 뒤 한 번에 읽는다.
     """
 
-    def __init__(self, h5_path, row_index_path, meta_path, bin_da=3, source=None):
+    def __init__(self, dense, meta_path, bin_da=3, source=None):
+        """dense: (h5_path, row_index_path) 쌍의 리스트. **여러 파일을 받는다.**
+
+        코퍼스는 재배포 계층에 따라 HDF5 가 쪼개져 있다 — CC0/CC-BY 576,638 행과
+        RKI(CC BY-NC) 11,055 행. 분석 집합 462,605 는 **두 파일에 걸쳐 있다.**
+        하나만 열면 RKI 2.4 % 가 조용히 빠지거나 행 매핑이 어긋난다.
+        dense_row 는 **파일마다 0부터** 다시 시작하므로 전역 행 번호가 아니다.
+        따라서 spectrum_id 를 (파일, 행) 으로 푼다.
+        """
         import h5py, pyarrow.parquet as pq
-        self.h5_path = str(h5_path)
-        self._f = h5py.File(self.h5_path, "r")
-        self._X = self._f["intensity"]
-        n_released = self._X.shape[1]
+        if isinstance(dense, (str, pathlib.Path)):
+            raise TypeError("dense 는 (h5, row_index) 쌍의 리스트여야 한다")
+        self._f, self._X, self.h5_path = [], [], []
+        row_of_sid = {}                      # sid -> (file_idx, row)
+        n_released = None
+        for fi, (h5_path, ri_path) in enumerate(dense):
+            f = h5py.File(str(h5_path), "r")
+            X = f["intensity"]
+            if n_released is None:
+                n_released = X.shape[1]
+            elif X.shape[1] != n_released:
+                raise ValueError(f"{h5_path}: bin 수 {X.shape[1]} 가 {n_released} 와 다르다")
+            self._f.append(f); self._X.append(X); self.h5_path.append(str(h5_path))
+            ri = pq.read_table(ri_path).to_pydict()
+            for sid, r in zip(ri["spectrum_id"], ri["dense_row"]):
+                if sid in row_of_sid:
+                    raise ValueError(f"spectrum_id 중복: {sid} — 파일 간 겹침")
+                row_of_sid[sid] = (fi, int(r))
         if n_released % bin_da:
             raise ValueError(f"released bin {n_released} 이 {bin_da} 로 나뉘지 않는다")
         self.bin_da = bin_da
         self.n_bins = n_released // bin_da
-
-        ri = pq.read_table(row_index_path).to_pydict()
-        row_of_sid = dict(zip(ri["spectrum_id"], ri["dense_row"]))
 
         cols = ["spectrum_id", "species", "isolate_id", "source_dataset",
                 "usable", "mixed_culture", "unreliable_id", "family", "genus"]
         m = pq.read_table(meta_path, columns=cols)
         d = {c: m.column(c).to_pylist() for c in cols}
         self.rows_of_iso, sp_of_iso = {}, {}
+        self.n_meta_unmapped = 0
         for i in range(len(d["spectrum_id"])):
-            sid = d["spectrum_id"][i]
-            r = row_of_sid.get(sid)
-            if r is None:
-                continue
             if (d["usable"][i] is False or d["species"][i] is None
                     or d["isolate_id"][i] is None or d["mixed_culture"][i] is True
                     or d["unreliable_id"][i] is True or d["family"][i] is None
@@ -74,8 +90,12 @@ class HarmonisedSource(SpectrumSource):
                 continue
             if source is not None and d["source_dataset"][i] != source:
                 continue
+            loc = row_of_sid.get(d["spectrum_id"][i])
+            if loc is None:
+                self.n_meta_unmapped += 1     # 분석 대상인데 어느 h5 에도 없다
+                continue
             iso = d["isolate_id"][i]
-            self.rows_of_iso.setdefault(iso, []).append(int(r))
+            self.rows_of_iso.setdefault(iso, []).append(loc)
             sp_of_iso.setdefault(iso, set()).add(d["species"][i])
         # 라벨 다중 isolate 는 분할에서 이미 빠졌지만 여기서도 거른다
         self.sp_of_iso = {k: next(iter(v)) for k, v in sp_of_iso.items() if len(v) == 1}
@@ -94,21 +114,30 @@ class HarmonisedSource(SpectrumSource):
             self.sp_of_iso.get(self._iso_order[i], None), -1) for i in iso_idx])
 
     def matrix(self, iso_idx):
+        """여러 h5 에 흩어진 행을 모아 하나의 행렬로. 요청 순서를 보존한다."""
         import numpy as np
-        rows, owner = [], []
+        locs, owner = [], []
         for k, i in enumerate(iso_idx):
-            for r in self.rows_of_iso.get(self._iso_order[i], ()):
-                rows.append(r); owner.append(k)
-        if not rows:
+            for loc in self.rows_of_iso.get(self._iso_order[i], ()):
+                locs.append(loc); owner.append(k)
+        if not locs:
             return np.zeros((0, self.n_bins), np.float32), np.zeros(0, int)
-        rows = np.asarray(rows); owner = np.asarray(owner)
-        order = np.argsort(rows, kind="stable")       # h5 청크를 순서대로 훑는다
-        srt = rows[order]
-        raw = self._X[srt, :] if len(srt) > 1 else self._X[srt[0]:srt[0] + 1, :]
-        # 3 Da = 인접 released bin 세 개의 합 (§2.3)
-        X = raw.reshape(len(srt), self.n_bins, self.bin_da).sum(axis=2).astype(np.float32)
-        back = np.empty_like(order); back[order] = np.arange(len(order))
-        return X[back], owner
+        owner = np.asarray(owner)
+        fidx = np.asarray([l[0] for l in locs])
+        rows = np.asarray([l[1] for l in locs])
+        X = np.empty((len(locs), self.n_bins), np.float32)
+        for fi in np.unique(fidx):
+            sel = np.flatnonzero(fidx == fi)
+            r = rows[sel]
+            order = np.argsort(r, kind="stable")   # h5 청크를 순서대로 훑는다
+            srt = r[order]
+            ds = self._X[int(fi)]
+            raw = ds[srt, :] if len(srt) > 1 else ds[srt[0]:srt[0] + 1, :]
+            # 3 Da = 인접 released bin 세 개의 합 (§2.3)
+            b = raw.reshape(len(srt), self.n_bins, self.bin_da).sum(axis=2).astype(np.float32)
+            back = np.empty_like(order); back[order] = np.arange(len(order))
+            X[sel] = b[back]
+        return X, owner
 
 
 class SyntheticSource(SpectrumSource):
@@ -306,7 +335,7 @@ def run(fold, part_dir, out_dir, source, epochs, device="cpu", index=None):
 
 
 def _validity(cal_scores, s_cal, gate):
-    """실행 유효성 관문 (§2d, 사전확약 2026-12-06).
+    r"""실행 유효성 관문 (§2d, 사전확약 2026-12-06).
 
     점수가 상수이면 유한표본 분위수가 그 상수와 같아져 모든 예측집합이 동일해지고,
     커버리지는 1 로, $\hat\beta$ 는 0 으로 **구성상** 간다. 두 보장이 모델에
@@ -379,14 +408,29 @@ def main():
     ap.add_argument("--synthetic", action="store_true",
                     help="합성 공급자로 배선만 검사한다. 결과가 아니다.")
     ap.add_argument("--harmonised", nargs=3, metavar=("H5", "ROWIDX", "META"),
-                    help="실제 스펙트럼 공급자. 단일 deposit 분할과 함께 쓰면 "
-                         "**형식 검증**이지 결과가 아니다.")
+                    help="단일 h5. 단일 deposit 분할과 함께 쓰면 **형식 검증**이지 "
+                         "결과가 아니다. 전체 코퍼스는 --dense 를 쓴다.")
+    ap.add_argument("--dense", action="append", metavar="H5,ROWIDX", default=[],
+                    help="h5 와 row_index 를 쉼표로. 여러 번 줄 수 있다 — 코퍼스는 "
+                         "재배포 계층별로 h5 가 쪼개져 있고 분석 집합은 그것들에 "
+                         "걸쳐 있다. --meta 와 함께 쓴다.")
+    ap.add_argument("--meta", default=None, help="--dense 와 함께 쓰는 메타데이터 parquet")
     ap.add_argument("--source", default=None, help="deposit 제한 (예: RKI)")
     ap.add_argument("--max-isolates", type=int, default=3000)
     a = ap.parse_args()
-    if a.harmonised:
-        h5, ri, meta = a.harmonised
-        src = HarmonisedSource(h5, ri, meta, source=a.source)
+    if a.dense or a.harmonised:
+        if a.dense:
+            if not a.meta:
+                sys.exit("--dense 에는 --meta 가 필요하다")
+            pairs = [tuple(x.split(",", 1)) for x in a.dense]
+            meta = a.meta
+        else:
+            h5, ri, meta = a.harmonised
+            pairs = [(h5, ri)]
+        src = HarmonisedSource(pairs, meta, source=a.source)
+        if src.n_meta_unmapped:
+            print(f"[경고] 분석 대상인데 어느 h5 에도 없는 스펙트럼 "
+                  f"{src.n_meta_unmapped:,}개 — h5 를 빠뜨렸는지 확인하라")
         iso, idx, fmeta = load_fold(a.part, a.fold)
         if a.max_isolates:
             rng = np.random.default_rng(0)
