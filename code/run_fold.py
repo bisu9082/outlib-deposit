@@ -186,7 +186,8 @@ def train(X, y, n_classes, epochs, seed, device="cpu"):
     opt = torch.optim.AdamW(m.parameters(), lr=1e-3)
     sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
     lf = nn.CrossEntropyLoss()
-    Xt = torch.from_numpy(X).unsqueeze(1); yt = torch.from_numpy(y).long()
+    Xt = torch.from_numpy(X).unsqueeze(1).to(device)
+    yt = torch.from_numpy(y).long().to(device)
     losses = []
     m.train()
     for _ in range(epochs):
@@ -199,7 +200,7 @@ def train(X, y, n_classes, epochs, seed, device="cpu"):
     return m, losses
 
 
-def emit_scores(model, X, const, n_classes, ref=None, batch=64):
+def emit_scores(model, X, const, n_classes, ref=None, batch=64, device="cpu"):
     """**여섯** 점수 전부. 큰 값 = 미지 로 통일(§2.8).
 
     **배치로 처리한다.** 파티션 전체를 한 번에 통과시키면 6,000 bin 에서
@@ -215,21 +216,21 @@ def emit_scores(model, X, const, n_classes, ref=None, batch=64):
 
     lg_all, ft_all, odin_all, mc_all = [], [], [], []
     for i in range(0, len(X), batch):
-        xb = torch.from_numpy(X[i:i + batch]).unsqueeze(1)
+        xb = torch.from_numpy(X[i:i + batch]).unsqueeze(1).to(device)
         with torch.no_grad():
-            lg_all.append(model(xb).numpy())
-            ft_all.append(model.embed(xb).numpy())
+            lg_all.append(model(xb).cpu().numpy())
+            ft_all.append(model.embed(xb).cpu().numpy())
         # ODIN — 온도조정 softmax 의 입력 기울기 방향으로 eps 섭동 후 재점수
         xin = xb.clone().requires_grad_(True)
         (-torch.log_softmax(model(xin) / T, dim=1).max(dim=1).values.sum()).backward()
         with torch.no_grad():
-            odin_all.append(S.msp((model(xin - eps * xin.grad.sign()) / T).numpy()))
+            odin_all.append(S.msp((model(xin - eps * xin.grad.sign()) / T).cpu().numpy()))
         # MC dropout — **dropout 만** 켠다. model.train() 은 BatchNorm 이동통계까지
         # 갱신해 모델 자체를 바꾼다 (커버리지 0.95 -> 0.687 로 무너졌던 원인).
         for m in drops:
             m.train()
         with torch.no_grad():
-            P = np.stack([_softmax(model(xb).numpy()) for _ in range(npass)])
+            P = np.stack([_softmax(model(xb).cpu().numpy()) for _ in range(npass)])
         for m in drops:
             m.eval()
         mc_all.append(S.mc_dropout_entropy(P))
@@ -269,7 +270,7 @@ def run(fold, part_dir, out_dir, source, epochs, device="cpu", index=None):
     model.eval()
     Xk = Xtr[keep]
     ft_tr = np.concatenate([
-        model.embed(torch.from_numpy(Xk[i:i + 64]).unsqueeze(1)).detach().numpy()
+        model.embed(torch.from_numpy(Xk[i:i + 64]).unsqueeze(1).to(device)).detach().cpu().numpy()
         for i in range(0, len(Xk), 64)]) if len(Xk) else np.zeros((0, 256), np.float32)
     ref = {"feat": ft_tr,
            "maha": S.fit_mahalanobis(ft_tr, ytr[keep], n_classes)}
@@ -277,7 +278,7 @@ def run(fold, part_dir, out_dir, source, epochs, device="cpu", index=None):
     res = {}
     for part in ("cal", "test_in", "test_out"):
         X, y, isorow = take(part)
-        sc, ft, lg = emit_scores(model, X, const, n_classes, ref)
+        sc, ft, lg = emit_scores(model, X, const, n_classes, ref, device=device)
         res[part] = {"scores": sc, "feat": ft, "logits": lg, "y": y, "iso": isorow}
 
     # conformal (§2.5). **적합도 점수는 참라벨에 대한 것이어야 한다.**
@@ -329,7 +330,7 @@ def run(fold, part_dir, out_dir, source, epochs, device="cpu", index=None):
         "n_classes": n_classes, "epochs": epochs,
         "losses": [round(x, 5) for x in losses],
         "coverage": covs, "validity": validity, "seconds": round(time.time() - t0, 1),
-        "source": type(source).__name__,
+        "source": type(source).__name__, "device": device,
     }, ensure_ascii=False, indent=1))
     return covs, out
 
@@ -416,7 +417,11 @@ def main():
                          "걸쳐 있다. --meta 와 함께 쓴다.")
     ap.add_argument("--meta", default=None, help="--dense 와 함께 쓰는 메타데이터 parquet")
     ap.add_argument("--source", default=None, help="deposit 제한 (예: RKI)")
-    ap.add_argument("--max-isolates", type=int, default=3000)
+    ap.add_argument("--max-isolates", type=int, default=3000,
+                    help="0 이면 제한 없음 (본 실행)")
+    ap.add_argument("--device", default="cpu",
+                    help="cpu 또는 cuda. 6,000 bin · 단위 stride · MC dropout 50패스는 "
+                         "CPU 로 비현실적이다.")
     a = ap.parse_args()
     if a.dense or a.harmonised:
         if a.dense:
@@ -438,7 +443,8 @@ def main():
                        else rng.choice(v, a.max_isolates, replace=False))
                    for k, v in idx.items()}
         src.bind(iso)
-        covs, out = run(a.fold, a.part, a.out, src, a.epochs, index=(iso, idx, fmeta))
+        covs, out = run(a.fold, a.part, a.out, src, a.epochs,
+                        device=a.device, index=(iso, idx, fmeta))
         print(f"[형식 검증 — 단일 deposit, 결과 아님] fold {a.fold} "
               f"({fmeta['held_out_family']} / {fmeta['held_out_genus']})")
         for k, v in covs.items():
@@ -452,7 +458,7 @@ def main():
 
     index, src = synthetic_index(a.part, a.fold, a.max_isolates)
     meta = index[2]
-    covs, out = run(a.fold, a.part, a.out, src, a.epochs, index=index)
+    covs, out = run(a.fold, a.part, a.out, src, a.epochs, device=a.device, index=index)
     print(f"[합성 배선 검사 — 결과 아님] fold {a.fold} ({meta['held_out_family']})")
     for k, v in covs.items():
         print(f"  alpha={k}: 커버리지 {v['coverage']:.3f} | "
