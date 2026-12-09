@@ -6,7 +6,7 @@
 산출물은 results/run_storage_spec.md 가 정한 다섯 개. 역치가 아니라 **점수 원값**
 을 저장한다 — 그래야 명목 수준을 사후에 연속으로 훑을 수 있다(§2.5).
 """
-import argparse, hashlib, json, math, pathlib, sys, time
+import argparse, hashlib, json, math, os, pathlib, sys, time
 import numpy as np
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import conformal as K
@@ -185,8 +185,14 @@ def load_fold(part_dir, fold):
     return iso, idx, meta
 
 
-def train(X, y, n_classes, epochs, seed, device="cpu"):
-    """§2.4 분류기. 반환: 모델, epoch 별 손실."""
+def train(X, y, n_classes, epochs, seed, device="cpu", ckpt=None, say=print,
+          on_epoch=None):
+    """§2.4 분류기. 반환: 모델, epoch 별 손실.
+
+    ckpt 가 주어지면 **매 epoch 기록하고, 있으면 거기서 이어서** 한다. §2.4 가
+    그렇게 하겠다고 쓰고 있는데 구현이 없었다 — fold 0 실행에서 30 epoch 를
+    완주한 뒤 호스트가 꺼져 전부 날렸다 (2026-12-10).
+    """
     import torch, torch.nn as nn
     from _cnn import SpectrumCNN
     torch.manual_seed(seed)
@@ -194,13 +200,23 @@ def train(X, y, n_classes, epochs, seed, device="cpu"):
     opt = torch.optim.AdamW(m.parameters(), lr=1e-3)
     sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
     lf = nn.CrossEntropyLoss()
+    done, losses0 = 0, []
+    if ckpt is not None and pathlib.Path(ckpt).exists():
+        st = torch.load(ckpt, map_location=device, weights_only=False)
+        if st.get("seed") == seed and st.get("n_classes") == n_classes:
+            m.load_state_dict(st["model"]); opt.load_state_dict(st["opt"])
+            sch.load_state_dict(st["sch"]); torch.set_rng_state(st["rng"])
+            done, losses0 = st["epoch"], st["losses"]
+            say(f"  체크포인트 재개: epoch {done}/{epochs} 완료 상태")
+        else:
+            say("  체크포인트가 이 fold 의 것이 아니다 — 무시하고 처음부터")
     # 호스트에 두고 배치마다 올린다. fold 0 학습 파티션은 272,248 x 6,000 x 4 B
     # = 6.5 GB 로, 통째로 올리면 활성값 여유가 줄고 호스트에도 사본이 남는다.
     Xt = torch.from_numpy(X).unsqueeze(1)
     yt = torch.from_numpy(y).long()
-    losses = []
+    losses = list(losses0)
     m.train()
-    for _ in range(epochs):
+    for ep in range(done, epochs):
         perm = torch.randperm(len(Xt)); tot = 0.0
         for i in range(0, len(Xt), 256):
             b = perm[i:i + 256]
@@ -209,6 +225,17 @@ def train(X, y, n_classes, epochs, seed, device="cpu"):
             opt.zero_grad(); loss = lf(m(xb), yb); loss.backward(); opt.step()
             tot += loss.detach().item() * len(b)
         sch.step(); losses.append(tot / len(Xt))
+        if ckpt is not None:
+            tmp = str(ckpt) + ".tmp"
+            torch.save({"model": m.state_dict(), "opt": opt.state_dict(),
+                        "sch": sch.state_dict(), "rng": torch.get_rng_state(),
+                        "epoch": ep + 1, "losses": losses,
+                        "seed": seed, "n_classes": n_classes}, tmp)
+            os.replace(tmp, ckpt)      # 원자적 — 쓰다 죽어도 이전 것이 남는다
+        if (ep + 1) % 5 == 0 or ep + 1 == epochs:
+            say(f"    epoch {ep+1}/{epochs}  손실 {losses[-1]:.4f}")
+        if on_epoch is not None:      # 체크포인트가 기록된 **뒤**에 부른다
+            on_epoch(ep + 1, losses[-1])
     return m, losses
 
 
@@ -261,8 +288,9 @@ def run(fold, part_dir, out_dir, source, epochs, device="cpu", index=None):
     t0 = time.time()
     def say(m):
         """즉시 흘린다. 파이프로 넘기면 stdout 이 완전 버퍼링되어,
-        프로세스가 강제 종료되면 그때까지의 출력이 전부 사라진다."""
-        print(m, flush=True)
+        프로세스가 강제 종료되면 그때까지의 출력이 전부 사라진다.
+        시각을 붙인다 — 어느 단계가 얼마나 걸렸는지가 이 실행의 측정 목적이다."""
+        print(f"[{time.strftime('%H:%M:%S')} +{time.time()-t0:7.0f}s] {m}", flush=True)
     _pc = S.constants()
     const, GATE = _pc["constants"], _pc["run_validity"]
     iso, idx, meta = index if index is not None else load_fold(part_dir, fold)
@@ -281,7 +309,11 @@ def run(fold, part_dir, out_dir, source, epochs, device="cpu", index=None):
     Xtr, ytr, _ = take("train")
     say(f"  학습 {Xtr.shape[0]:,} x {Xtr.shape[1]:,} = {Xtr.nbytes/2**30:.2f} GiB — 학습 시작")
     keep = ytr >= 0
-    model, losses = train(Xtr[keep], ytr[keep], n_classes, epochs, 20261206 + fold, device)
+    out = pathlib.Path(out_dir) / f"fold_{fold:02d}"
+    out.mkdir(parents=True, exist_ok=True)
+    model, losses = train(Xtr[keep], ytr[keep], n_classes, epochs,
+                          20261206 + fold, device,
+                          ckpt=out / "train_ckpt.pt", say=say)
 
     # 거리·이웃 점수의 참조집합: 학습 파티션의 특징 (§2.8)
     import torch
@@ -341,8 +373,6 @@ def run(fold, part_dir, out_dir, source, epochs, device="cpu", index=None):
                         "marginal_q": c["marginal_q"], "n_cal": c["n_cal"],
                         "floor": c["floor"]}
 
-    out = pathlib.Path(out_dir) / f"fold_{fold:02d}"
-    out.mkdir(parents=True, exist_ok=True)
     _write_scores(out / "scores_in.parquet", res["test_in"], iso)
     _write_scores(out / "scores_out.parquet", res["test_out"], iso)
     (out / "cal_quantiles.json").write_text(json.dumps(cals, ensure_ascii=False))

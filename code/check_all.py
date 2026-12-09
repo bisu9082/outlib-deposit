@@ -315,6 +315,13 @@ else:
 if bad15: fails.append("코퍼스 격자")
 print(f"      {'정합' if not bad15 else f'{bad15}건 불일치'}")
 
+# 16 체크포인트 재개 — §2.4 가 "매 epoch 기록해 중단된 fold 를 재개한다" 고
+#   주장한다. 그 주장이 참인지 검사한다. 구현이 없는 채로 주장만 있었고,
+#   전체 코퍼스 fold 0 에서 30 epoch 를 완주한 뒤 호스트가 꺼져 전부 날렸다.
+rc, out = run("test_ckpt.py", [])
+print(f"[16] 체크포인트 재개   {'PASS' if rc == 0 else 'FAIL'}")
+if rc: fails.append("체크포인트"); print("\n".join(out.splitlines()[-4:]))
+
 print("=" * 62)
 print(("[투고 모드] " if SUBMIT else "") + "전체 PASS" if not fails else ("[투고 모드] " if SUBMIT else "") + f"전체 FAIL — {', '.join(sorted(set(fails)))}")
 sys.exit(1 if fails else 0)
