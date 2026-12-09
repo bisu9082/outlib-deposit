@@ -43,6 +43,8 @@ class HarmonisedSource(SpectrumSource):
     모아 정렬한 뒤 한 번에 읽는다.
     """
 
+    read_block = 4096      # 블록당 원본 4096 x 18000 x 4 B = 295 MB
+
     def __init__(self, dense, meta_path, bin_da=3, source=None):
         """dense: (h5_path, row_index_path) 쌍의 리스트. **여러 파일을 받는다.**
 
@@ -132,11 +134,17 @@ class HarmonisedSource(SpectrumSource):
             order = np.argsort(r, kind="stable")   # h5 청크를 순서대로 훑는다
             srt = r[order]
             ds = self._X[int(fi)]
-            raw = ds[srt, :] if len(srt) > 1 else ds[srt[0]:srt[0] + 1, :]
-            # 3 Da = 인접 released bin 세 개의 합 (§2.3)
-            b = raw.reshape(len(srt), self.n_bins, self.bin_da).sum(axis=2).astype(np.float32)
-            back = np.empty_like(order); back[order] = np.arange(len(order))
-            X[sel] = b[back]
+            dest = sel[order]          # 정렬 순서 j 번째 행이 들어갈 자리
+            # **블록으로 읽는다.** 한 번에 읽으면 비닝 **전** 원본이
+            #   272,248 x 18,000 x 4 B = 19.6 GB 한 덩어리가 된다. 전체 코퍼스
+            #   fold 0 에서 실제로 호스트 메모리를 터뜨렸다 (2026-12-08).
+            #   RKI 2,003 행(0.14 GB)에서는 드러나지 않는 규모 의존 결함이다.
+            for j in range(0, len(srt), self.read_block):
+                blk = srt[j:j + self.read_block]
+                raw = ds[blk, :] if len(blk) > 1 else ds[blk[0]:blk[0] + 1, :]
+                # 3 Da = 인접 released bin 세 개의 합 (§2.3)
+                X[dest[j:j + len(blk)]] = raw.reshape(
+                    len(blk), self.n_bins, self.bin_da).sum(axis=2).astype(np.float32)
         return X, owner
 
 
@@ -186,15 +194,19 @@ def train(X, y, n_classes, epochs, seed, device="cpu"):
     opt = torch.optim.AdamW(m.parameters(), lr=1e-3)
     sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
     lf = nn.CrossEntropyLoss()
-    Xt = torch.from_numpy(X).unsqueeze(1).to(device)
-    yt = torch.from_numpy(y).long().to(device)
+    # 호스트에 두고 배치마다 올린다. fold 0 학습 파티션은 272,248 x 6,000 x 4 B
+    # = 6.5 GB 로, 통째로 올리면 활성값 여유가 줄고 호스트에도 사본이 남는다.
+    Xt = torch.from_numpy(X).unsqueeze(1)
+    yt = torch.from_numpy(y).long()
     losses = []
     m.train()
     for _ in range(epochs):
         perm = torch.randperm(len(Xt)); tot = 0.0
         for i in range(0, len(Xt), 256):
             b = perm[i:i + 256]
-            opt.zero_grad(); loss = lf(m(Xt[b]), yt[b]); loss.backward(); opt.step()
+            xb = Xt[b].to(device, non_blocking=True)
+            yb = yt[b].to(device, non_blocking=True)
+            opt.zero_grad(); loss = lf(m(xb), yb); loss.backward(); opt.step()
             tot += loss.detach().item() * len(b)
         sch.step(); losses.append(tot / len(Xt))
     return m, losses
@@ -268,7 +280,7 @@ def run(fold, part_dir, out_dir, source, epochs, device="cpu", index=None):
     # 거리·이웃 점수의 참조집합: 학습 파티션의 특징 (§2.8)
     import torch
     model.eval()
-    Xk = Xtr[keep]
+    Xk = Xtr if bool(keep.all()) else Xtr[keep]   # 전부 유효하면 복사하지 않는다
     ft_tr = np.concatenate([
         model.embed(torch.from_numpy(Xk[i:i + 64]).unsqueeze(1).to(device)).detach().cpu().numpy()
         for i in range(0, len(Xk), 64)]) if len(Xk) else np.zeros((0, 256), np.float32)
