@@ -259,6 +259,10 @@ def emit_scores(model, X, const, n_classes, ref=None, batch=64, device="cpu"):
 
 def run(fold, part_dir, out_dir, source, epochs, device="cpu", index=None):
     t0 = time.time()
+    def say(m):
+        """즉시 흘린다. 파이프로 넘기면 stdout 이 완전 버퍼링되어,
+        프로세스가 강제 종료되면 그때까지의 출력이 전부 사라진다."""
+        print(m, flush=True)
     _pc = S.constants()
     const, GATE = _pc["constants"], _pc["run_validity"]
     iso, idx, meta = index if index is not None else load_fold(part_dir, fold)
@@ -273,23 +277,32 @@ def run(fold, part_dir, out_dir, source, epochs, device="cpu", index=None):
         y = np.array([remap.get(int(v), -1) for v in y_iso])[rows]
         return X, y, idx[part][rows]
 
+    say(f"  fold {fold}: 클래스 {n_classes}, isolate {len(iso):,} — 학습 파티션 적재")
     Xtr, ytr, _ = take("train")
+    say(f"  학습 {Xtr.shape[0]:,} x {Xtr.shape[1]:,} = {Xtr.nbytes/2**30:.2f} GiB — 학습 시작")
     keep = ytr >= 0
     model, losses = train(Xtr[keep], ytr[keep], n_classes, epochs, 20261206 + fold, device)
 
     # 거리·이웃 점수의 참조집합: 학습 파티션의 특징 (§2.8)
     import torch
     model.eval()
-    Xk = Xtr if bool(keep.all()) else Xtr[keep]   # 전부 유효하면 복사하지 않는다
+    Xk_src = None if bool(keep.all()) else Xtr[keep]   # 전부 유효하면 복사하지 않는다
+    Xk = Xtr if Xk_src is None else Xk_src
     ft_tr = np.concatenate([
         model.embed(torch.from_numpy(Xk[i:i + 64]).unsqueeze(1).to(device)).detach().cpu().numpy()
         for i in range(0, len(Xk), 64)]) if len(Xk) else np.zeros((0, 256), np.float32)
     ref = {"feat": ft_tr,
            "maha": S.fit_mahalanobis(ft_tr, ytr[keep], n_classes)}
+    # **학습 행렬을 여기서 버린다.** 이 뒤로는 참조 특징(ft_tr)만 필요한데
+    # Xtr 은 272,248 x 6,000 x 4 B = 6.5 GB 다. 호스트가 15 GiB 인 기계에서
+    # 이것을 들고 보정·시험 파티션을 또 올리면 남지 않는다 (2026-12-09).
+    del Xtr, Xk, Xk_src
+    import gc; gc.collect()
 
     res = {}
     for part in ("cal", "test_in", "test_out"):
         X, y, isorow = take(part)
+        say(f"  {part}: {X.shape[0]:,} 스펙트럼 — 점수 산출")
         sc, ft, lg = emit_scores(model, X, const, n_classes, ref, device=device)
         res[part] = {"scores": sc, "feat": ft, "logits": lg, "y": y, "iso": isorow}
 
