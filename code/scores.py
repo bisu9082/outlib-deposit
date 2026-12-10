@@ -72,16 +72,36 @@ def fit_mahalanobis(feat_train, y_train, n_classes):
     return {"mu": mu, "prec": P, "shrinkage": float(beta)}
 
 
-def mahalanobis(feat, model):
-    """가장 가까운 클래스 중심까지의 마할라노비스 거리. 큰 값 = 미지."""
+def mahalanobis(feat, model, _block=4096):
+    """가장 가까운 클래스 중심까지의 마할라노비스 거리. 큰 값 = 미지.
+
+    정의는 그대로다: min_c (x-mu_c)^T P (x-mu_c). **계산 방법만 바꿨다.**
+    클래스마다 einsum 을 도는 방식은 클래스가 1,311개인 fold 에서 1.6e13 FLOP 을
+    BLAS 없이 돌아 수 시간이 걸린다 (RKI 검증은 38 클래스라 드러나지 않았다,
+    2026-12-10). P 는 대칭 양정이므로 P = L L^T 로 분해하면
+
+        (x-mu)^T P (x-mu) = || L^T x - L^T mu ||^2
+
+    이 되어 한 번의 GEMM 으로 전체 거리행렬이 나온다. 사전확약(§2.8)의
+    단일 공유 공분산·Ledoit-Wolf 수축은 건드리지 않는다 — 같은 값을 빠르게
+    구하는 것뿐이다."""
     mu, P = model["mu"], model["prec"]
-    out = np.full(len(feat), np.inf)
-    for c in range(len(mu)):
-        if not np.any(mu[c]):
-            continue
-        dv = feat - mu[c]
-        out = np.minimum(out, np.einsum("ij,jk,ik->i", dv, P, dv))
-    return np.sqrt(out)
+    live = np.flatnonzero(np.any(mu, axis=1))
+    if live.size == 0:
+        return np.full(len(feat), np.inf)
+    try:
+        L = np.linalg.cholesky(P)
+    except np.linalg.LinAlgError:          # 수치적으로 양정이 아니면 고유분해로
+        w, V = np.linalg.eigh(P)
+        L = V * np.sqrt(np.clip(w, 0, None))
+    M = mu[live] @ L                        # (C, d)
+    mn = (M * M).sum(axis=1)                # ||L^T mu_c||^2
+    out = np.empty(len(feat))
+    for i in range(0, len(feat), _block):
+        Z = feat[i:i + _block] @ L
+        d2 = (Z * Z).sum(axis=1)[:, None] - 2.0 * (Z @ M.T) + mn[None, :]
+        out[i:i + _block] = d2.min(axis=1)
+    return np.sqrt(np.clip(out, 0, None))
 
 
 def knn(feat, feat_train, k):
@@ -90,7 +110,9 @@ def knn(feat, feat_train, k):
     A = feat / (np.linalg.norm(feat, axis=1, keepdims=True) + 1e-12)
     B = feat_train / (np.linalg.norm(feat_train, axis=1, keepdims=True) + 1e-12)
     out = np.empty(len(A))
-    step = max(1, 2_000_000 // max(len(B), 1))
+    # 유사도 조각을 약 200 MB 로 잡는다. 전에는 2e6 원소라 참조집합이 272,248 일 때
+    # 한 번에 7행씩 — GEMM 호출만 12,926번이고 BLAS 가 제 속도를 못 낸다.
+    step = max(1, 50_000_000 // max(len(B), 1))
     for i in range(0, len(A), step):
         sim = A[i:i + step] @ B.T
         kk = min(k, sim.shape[1])

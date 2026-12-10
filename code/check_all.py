@@ -322,6 +322,12 @@ rc, out = run("test_ckpt.py", [])
 print(f"[16] 체크포인트 재개   {'PASS' if rc == 0 else 'FAIL'}")
 if rc: fails.append("체크포인트"); print("\n".join(out.splitlines()[-4:]))
 
+# 17 마할라노비스 동치 — 계산을 Cholesky 한 번의 GEMM 으로 바꿨다(2,409배).
+#   §2.8 사전확약은 그대로다. 값이 같은지가 그 주장의 근거이므로 검사로 박는다.
+rc, out = run("test_maha_equiv.py", [])
+print(f"[17] 마할라노비스 동치 {'PASS' if rc == 0 else 'FAIL'}")
+if rc: fails.append("maha 동치"); print("\n".join(out.splitlines()[-3:]))
+
 print("=" * 62)
 print(("[투고 모드] " if SUBMIT else "") + "전체 PASS" if not fails else ("[투고 모드] " if SUBMIT else "") + f"전체 FAIL — {', '.join(sorted(set(fails)))}")
 sys.exit(1 if fails else 0)
