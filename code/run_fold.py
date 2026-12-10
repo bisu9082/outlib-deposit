@@ -239,7 +239,8 @@ def train(X, y, n_classes, epochs, seed, device="cpu", ckpt=None, say=print,
     return m, losses
 
 
-def emit_scores(model, X, const, n_classes, ref=None, batch=64, device="cpu"):
+def emit_scores(model, X, const, n_classes, ref=None, batch=64, device="cpu",
+                prof=None):
     """**여섯** 점수 전부. 큰 값 = 미지 로 통일(§2.8).
 
     **배치로 처리한다.** 파티션 전체를 한 번에 통과시키면 6,000 bin 에서
@@ -254,16 +255,25 @@ def emit_scores(model, X, const, n_classes, ref=None, batch=64, device="cpu"):
     drops = [m for m in model.modules() if isinstance(m, torch.nn.Dropout)]
 
     lg_all, ft_all, odin_all, mc_all = [], [], [], []
+    # prof 가 주어지면 구간별 시간을 누적한다. **최적화 전에 어디가 비싼지 잰다** —
+    # MC dropout 이 지배적일 것이라는 것은 추정이지 측정이 아니었다 (2026-12-10).
+    def _t():
+        if prof is not None and device.startswith("cuda"):
+            import torch as _T; _T.cuda.synchronize()
+        return time.time()
     for i in range(0, len(X), batch):
+        t_b = _t()
         xb = torch.from_numpy(X[i:i + batch]).unsqueeze(1).to(device)
         with torch.no_grad():
             lg_all.append(model(xb).cpu().numpy())
             ft_all.append(model.embed(xb).cpu().numpy())
+        t_fwd = _t()
         # ODIN — 온도조정 softmax 의 입력 기울기 방향으로 eps 섭동 후 재점수
         xin = xb.clone().requires_grad_(True)
         (-torch.log_softmax(model(xin) / T, dim=1).max(dim=1).values.sum()).backward()
         with torch.no_grad():
             odin_all.append(S.msp((model(xin - eps * xin.grad.sign()) / T).cpu().numpy()))
+        t_odin = _t()
         # MC dropout — **dropout 만** 켠다. model.train() 은 BatchNorm 이동통계까지
         # 갱신해 모델 자체를 바꾼다 (커버리지 0.95 -> 0.687 로 무너졌던 원인).
         for m in drops:
@@ -273,18 +283,30 @@ def emit_scores(model, X, const, n_classes, ref=None, batch=64, device="cpu"):
         for m in drops:
             m.eval()
         mc_all.append(S.mc_dropout_entropy(P))
+        if prof is not None:
+            t_mc = _t()
+            prof["forward"] = prof.get("forward", 0.0) + (t_fwd - t_b)
+            prof["odin"] = prof.get("odin", 0.0) + (t_odin - t_fwd)
+            prof["mcdropout"] = prof.get("mcdropout", 0.0) + (t_mc - t_odin)
+            prof["batches"] = prof.get("batches", 0) + 1
 
+    t_post = _t()
     lg = np.concatenate(lg_all); ft = np.concatenate(ft_all)
     out = {"msp": S.msp(lg), "energy": S.energy(lg, const["energy"]["T"]),
            "odin": np.concatenate(odin_all),
            "mcdropout": np.concatenate(mc_all)}
     if ref is not None:
-        out["mahalanobis"] = S.mahalanobis(ft, ref["maha"])
-        out["knn"] = S.knn(ft, ref["feat"], const["knn"]["k"])
+        t_m = _t(); out["mahalanobis"] = S.mahalanobis(ft, ref["maha"])
+        t_k = _t(); out["knn"] = S.knn(ft, ref["feat"], const["knn"]["k"])
+        if prof is not None:
+            t_e = _t()
+            prof["mahalanobis"] = prof.get("mahalanobis", 0.0) + (t_k - t_m)
+            prof["knn"] = prof.get("knn", 0.0) + (t_e - t_k)
     return out, ft, lg
 
 
-def run(fold, part_dir, out_dir, source, epochs, device="cpu", index=None):
+def run(fold, part_dir, out_dir, source, epochs, device="cpu", index=None,
+        profile=False):
     t0 = time.time()
     def say(m):
         """즉시 흘린다. 파이프로 넘기면 stdout 이 완전 버퍼링되어,
@@ -335,7 +357,14 @@ def run(fold, part_dir, out_dir, source, epochs, device="cpu", index=None):
     for part in ("cal", "test_in", "test_out"):
         X, y, isorow = take(part)
         say(f"  {part}: {X.shape[0]:,} 스펙트럼 — 점수 산출")
-        sc, ft, lg = emit_scores(model, X, const, n_classes, ref, device=device)
+        prof = {} if profile else None
+        sc, ft, lg = emit_scores(model, X, const, n_classes, ref, device=device, prof=prof)
+        if prof:
+            tot = sum(v for k, v in prof.items() if k != "batches")
+            say(f"    [프로파일 {part}] 배치 {prof['batches']}, 합 {tot:.1f}s")
+            for k in ("forward", "odin", "mcdropout", "mahalanobis", "knn"):
+                if k in prof:
+                    say(f"      {k:12s} {prof[k]:8.1f}s  {100*prof[k]/tot:5.1f}%")
         res[part] = {"scores": sc, "feat": ft, "logits": lg, "y": y, "iso": isorow}
 
     # conformal (§2.5). **적합도 점수는 참라벨에 대한 것이어야 한다.**
@@ -474,6 +503,8 @@ def main():
     ap.add_argument("--source", default=None, help="deposit 제한 (예: RKI)")
     ap.add_argument("--max-isolates", type=int, default=3000,
                     help="0 이면 제한 없음 (본 실행)")
+    ap.add_argument("--profile", action="store_true",
+                    help="점수 구간별 시간을 잰다. 최적화 판단 전에 쓴다.")
     ap.add_argument("--device", default="cpu",
                     help="cpu 또는 cuda. 6,000 bin · 단위 stride · MC dropout 50패스는 "
                          "CPU 로 비현실적이다.")
@@ -499,7 +530,7 @@ def main():
                    for k, v in idx.items()}
         src.bind(iso)
         covs, out = run(a.fold, a.part, a.out, src, a.epochs,
-                        device=a.device, index=(iso, idx, fmeta))
+                        device=a.device, index=(iso, idx, fmeta), profile=a.profile)
         print(f"[형식 검증 — 단일 deposit, 결과 아님] fold {a.fold} "
               f"({fmeta['held_out_family']} / {fmeta['held_out_genus']})")
         for k, v in covs.items():
