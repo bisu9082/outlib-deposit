@@ -239,6 +239,30 @@ def train(X, y, n_classes, epochs, seed, device="cpu", ckpt=None, say=print,
     return m, losses
 
 
+def _trunk_and_dropout(model):
+    """§2.4 망에서 **결정론적 몸통**과 **확률적 꼬리**를 가른다.
+
+    head 는 Flatten -> Linear -> ReLU -> Dropout 이고 Dropout 이 마지막이다.
+    그 앞(stem, features, pool, Linear, ReLU)은 추론 모드에서 결정론적이므로
+    MC dropout 50패스가 6,000 bin 합성곱 몸통을 50번 다시 계산할 이유가 없다.
+    몸통을 한 번 계산하고 꼬리만 50번 돌린다 — 마스크 모양도 추출 순서도
+    같으므로 난수열이 같고 결과는 비트 단위로 동일하다 (측정 전 개선, 2026-12-10).
+    """
+    import torch
+    mods = list(model.head)
+    cut = next((i for i, m in enumerate(mods) if isinstance(m, torch.nn.Dropout)), None)
+    if cut is None or any(not isinstance(m, torch.nn.Dropout) for m in mods[cut:]):
+        return None, None          # 구조가 전제와 다르면 지름길을 쓰지 않는다
+    det, drops = mods[:cut], mods[cut:]
+
+    def trunk(x):
+        h = model.pool(model.features(model.stem(x)))
+        for m in det:
+            h = m(h)
+        return h
+    return trunk, drops
+
+
 def emit_scores(model, X, const, n_classes, ref=None, batch=64, device="cpu",
                 prof=None):
     """**여섯** 점수 전부. 큰 값 = 미지 로 통일(§2.8).
@@ -252,7 +276,9 @@ def emit_scores(model, X, const, n_classes, ref=None, batch=64, device="cpu",
     model.eval()
     T, eps = const["odin"]["T"], const["odin"]["eps"]
     npass = const["mcdropout"]["passes"]
-    drops = [m for m in model.modules() if isinstance(m, torch.nn.Dropout)]
+    trunk, tail_drops = _trunk_and_dropout(model)
+    drops = tail_drops if trunk is not None else \
+        [m for m in model.modules() if isinstance(m, torch.nn.Dropout)]
 
     lg_all, ft_all, odin_all, mc_all = [], [], [], []
     # prof 가 주어지면 구간별 시간을 누적한다. **최적화 전에 어디가 비싼지 잰다** —
@@ -265,8 +291,14 @@ def emit_scores(model, X, const, n_classes, ref=None, batch=64, device="cpu",
         t_b = _t()
         xb = torch.from_numpy(X[i:i + batch]).unsqueeze(1).to(device)
         with torch.no_grad():
-            lg_all.append(model(xb).cpu().numpy())
-            ft_all.append(model.embed(xb).cpu().numpy())
+            if trunk is not None:
+                h = trunk(xb)                      # 추론 모드에서 embed(x) 와 같다
+                lg_all.append(model.classifier(h).cpu().numpy())
+                ft_all.append(h.cpu().numpy())
+            else:
+                h = None
+                lg_all.append(model(xb).cpu().numpy())
+                ft_all.append(model.embed(xb).cpu().numpy())
         t_fwd = _t()
         # ODIN — 온도조정 softmax 의 입력 기울기 방향으로 eps 섭동 후 재점수
         xin = xb.clone().requires_grad_(True)
@@ -283,7 +315,11 @@ def emit_scores(model, X, const, n_classes, ref=None, batch=64, device="cpu",
             # 동기화해서, 패스당 6.9 ms 중 대부분이 전송 대기였다 (측정 2026-12-10).
             # 호출 순서도 마스크 모양도 그대로이므로 dropout 난수열이 같고
             # 결과는 비트 단위로 동일하다 — 사전확약과 무관한 순수 전송 개선이다.
-            Lg = torch.stack([model(xb) for _ in range(npass)]).cpu().numpy()
+            if trunk is not None:
+                Lg = torch.stack([model.classifier(drops[0](h))
+                                  for _ in range(npass)]).cpu().numpy()
+            else:
+                Lg = torch.stack([model(xb) for _ in range(npass)]).cpu().numpy()
         P = _softmax(Lg.reshape(-1, Lg.shape[-1])).reshape(Lg.shape)
         for m in drops:
             m.eval()
