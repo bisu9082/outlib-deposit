@@ -328,6 +328,12 @@ rc, out = run("test_maha_equiv.py", [])
 print(f"[17] 마할라노비스 동치 {'PASS' if rc == 0 else 'FAIL'}")
 if rc: fails.append("maha 동치"); print("\n".join(out.splitlines()[-3:]))
 
+# 18 MC dropout 전송 개선이 값을 바꾸지 않는가 — 비트 단위 동일이어야 한다.
+#   데이터를 본 뒤 점수가 달라지면 이 논문이 비판하는 그것이 된다.
+rc, out = run("test_mc_batch.py", [])
+print(f"[18] MC dropout 동일   {'PASS' if rc == 0 else 'FAIL'}")
+if rc: fails.append("mc 동일"); print("\n".join(out.splitlines()[-3:]))
+
 print("=" * 62)
 print(("[투고 모드] " if SUBMIT else "") + "전체 PASS" if not fails else ("[투고 모드] " if SUBMIT else "") + f"전체 FAIL — {', '.join(sorted(set(fails)))}")
 sys.exit(1 if fails else 0)
